@@ -1,5 +1,7 @@
 # Mochimono 🎒 — もちものチェック（Drupal版）
 
+![Mochimono 横長ロゴ（シマエナガとチェックリスト）](assets/brand/logo-horizontal.png)
+
 > **状態：設計確定／実装・起動・テスト未実施（2026-11-20）**  
 > この版は設計ドキュメントを中心とした初期状態です。Drupalアプリの実装・動作確認・公開は未完了です。
 
@@ -56,6 +58,7 @@
 | 実装順・各段階の完了条件 | [implementation-plan.md](docs/development/implementation-plan.md) |
 | 人間が行うレビュー観点 | [code-review.md](docs/development/code-review.md) |
 | Codexの作業上の約束 | [AGENTS.md](AGENTS.md) |
+| ブランドロゴ・ファビコン原本 | [assets/brand/README.md](assets/brand/README.md) |
 
 - **仕様本文はdocsを正本**とし、Issueに全文複製しない。変更理由はPRとADRへ記録する。
 - 画面の細部はscreen-design.md、データの正規化・参照はer-diagram.mdに記載する。
@@ -68,6 +71,12 @@
 mochimono/
 ├── README.md
 ├── AGENTS.md
+├── assets/
+│   └── brand/
+│       ├── README.md
+│       ├── logo-main.png
+│       ├── logo-horizontal.png
+│       └── icons/     # favicon.ico / PNG各サイズ
 └── docs/
     ├── requirements/
     │   └── requirements.md
