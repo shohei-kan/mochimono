@@ -60,7 +60,7 @@
 - **仕様本文はdocsを正本**とし、Issueに全文複製しない。変更理由はPRとADRへ記録する。
 - 画面の細部はscreen-design.md、データの正規化・参照はer-diagram.mdに記載する。
 - `FR-001`、`NFR-001`形式、ADRは4桁連番。通常ファイル名は英小文字kebab-case。
-- 共通の進め方は [webapp-development-guide](https://github.com/shohei-kan/webapp-development-guide) を参照する。
+- Issue・PRの進め方は、本リポジトリの[実装計画](docs/development/implementation-plan.md)と[コードレビューガイド](docs/development/code-review.md)を基準とする。
 
 ## 5. 想定ディレクトリ
 
