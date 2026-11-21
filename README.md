@@ -20,17 +20,18 @@
 
 | 項目 | 採用方針 |
 | --- | --- |
-| CMS / サーバー | Drupal 11 / PHP（Drupal 11の対応バージョン。初期候補8.3以上） |
+| CMS / サーバー | Drupal 11 / PHP 8.4（M-03で予定、実装時に互換性確認） |
 | HTML | Twig / Drupal Form API / Drupal Ajax API |
 | データベース | PostgreSQL 16以上（`pg_trgm`有効化） |
-| 実行・依存管理 | Docker Compose / Composer / Drush |
+| ローカル開発環境 | **DDEV**（Dockerを内部利用、`drupal11` / `web` / Nginx + PHP-FPM / PostgreSQL 16） |
+| 開発CLI | Composer / Drush / Xdebug（DDEV経由） |
 | テスト | PHPUnitを用いたDrupal Kernel / Functional等のテスト、必要に応じたブラウザ確認 |
 | データモデル | Child・Pattern = Node bundle / Item = 独自Content Entity |
 | 認証 | Drupal Core User / Session。管理者がテスト用Userを発行 |
 | フロントエンド | DrupalテーマとTwigが中心。React・独立したREST APIは**採用しない** |
 | 公開 | まず**再現可能で公開可能なGitHubコード**。公開デモ・AWS配備は必須でない |
 
-**P0（必須）**：ログイン／ログアウト、Child・Pattern・ItemのCRUD、子ども選択、Pattern切り替え・前回Pattern記憶、チェックのAjax保存、進捗、完了表示、削除確認、権限分離、Docker環境、テスト・文書。
+**P0（必須）**：ログイン／ログアウト、Child・Pattern・ItemのCRUD、子ども選択、Pattern切り替え・前回Pattern記憶、チェックのAjax保存、進捗、完了表示、削除確認、権限分離、DDEV開発環境、テスト・文書。
 
 **P1（余裕があれば）**：対象Patternの手動一括リセットと確認画面、プリセットアイコン選択UI、装飾・演出。  
 **P2（さらに余裕があれば）**：別ChildへのPatternコピー、Itemの手動並べ替え。
@@ -59,6 +60,7 @@
 | Drupal構成・責務・セキュリティ | [architecture.md](docs/design/architecture.md) |
 | Entity関連・DB・制約 | [er-diagram.md](docs/design/database/er-diagram.md) |
 | Drupalを選んだ理由 | [ADR 0001](docs/decisions/0001-drupal-data-model.md) |
+| DDEV採用・開発環境の決定 | [ADR 0002](docs/decisions/0002-ddev-local-development.md) |
 | 実装順・各段階の完了条件 | [implementation-plan.md](docs/development/implementation-plan.md) |
 | 人間が行うレビュー観点 | [code-review.md](docs/development/code-review.md) |
 | Codexの作業上の約束 | [AGENTS.md](AGENTS.md) |
@@ -91,24 +93,25 @@ mochimono/
     │   └── screens/
     │       └── screen-design.md
     ├── decisions/
-    │   └── 0001-drupal-data-model.md
+    │   ├── 0001-drupal-data-model.md
+    │   └── 0002-ddev-local-development.md
     └── development/
         ├── implementation-plan.md
         └── code-review.md
 ```
 
-実装着手後は`web/modules/custom/mochimono/`、`web/themes/custom/`、Drupal設定エクスポート、Docker/Composer関連ファイル、テストを追加する。**上記以外のコード構成は現時点で未作成**。
+実装着手後は`web/modules/custom/mochimono/`、`web/themes/custom/`、Drupal設定エクスポート、`.ddev/config.yaml`等のDDEV共有設定、Composer関連ファイル、テストを追加する。**上記以外のコード構成は現時点で未作成**。
 
 ## 6. ローカル起動とテスト（未実装）
 
-**まだ確実に動く起動コマンドはありません。** Dockerfile・Compose・Drupalインストール方式を実装し、実際に検証した後で、この節へ`git clone`から起動、Drupalインストール、設定反映、初期テストUser作成、停止・再起動、テスト実行までの**再現可能なコマンド**を記載する。
+**DDEV環境はまだ作成・起動・検証していないため、動作を保証できる起動コマンドはありません。** M-03で`drupal11`、docroot=`web`、PHP 8.4、`nginx-fpm`、`postgres:16`のDDEV環境を構築する。`ddev start`・`ddev launch`・`ddev composer`・`ddev drush`・`ddev psql`およびXdebug操作を実際に確認した後、`git clone`から設定反映・テストUser発行・停止/再起動・テストまでの**再現可能なコマンド**を記載する。独立したアプリ用Docker Compose/DockerfileはMVPの前提としない。
 
 初期環境で満たす必要がある条件：
 
-- PHP、Drupal、Composer、Drushの互換性を`composer.lock`で固定する。
-- PostgreSQL 16以上を使い、Drupal用DBで`pg_trgm`拡張を有効にする。
-- DBは外部に公開せず、開発用Webサーバーはローカル接続を基本とする。
-- `settings.php`や`.env`の秘密値・実ユーザーデータをコミットしない。
+- Drupal/PHP 8.4・Composer/Drushの互換性をM-03で確認する。PHP・Webサーバー・DB構成はDDEV共有設定で、Drupal依存パッケージは`composer.lock`で再現する。
+- **PostgreSQL 16**を初期設定で採用し、Drupal用DBの`pg_trgm`拡張を有効化・確認する。DBがある状態での種類/バージョン変更には移行が必要。
+- DDEVの開発用ローカルURL/ルーターを使い、本番公開しない。PostgreSQLの外部ネットワーク公開設定を追加しない。
+- DDEVの共有可能な設定だけGit管理し、生成された`settings.php`の秘密値・個別環境設定・実ユーザーデータをコミットしない。具体的な除外ルールはM-01で整備する。
 - Drupalの構成定義はConfig Exportで管理し、Content（Child・Pattern・Item・Userの実データ）と分離する。
 - ローカル環境でCRUD・チェック・認可・削除・再起動後の状態をテストする。
 
@@ -118,7 +121,7 @@ mochimono/
 - [ ] `.env`、秘密鍵、DBダンプ、ローカル設定、実名・個人情報がGit履歴にも含まれない。
 - [ ] Anonymous・他Userの直接URL／フォーム／Ajax／Entity Referenceからデータが漏れない。
 - [ ] 依存パッケージの既知の脆弱性を確認し、Drupalの必要な更新を適用する。
-- [ ] Docker起動、Drupalインストール、設定反映、テストをREADMEどおりに再現できる。
+- [ ] DDEV起動、Drupalインストール、設定反映、テストをREADMEどおりに再現できる。
 - [ ] 実装状況とテスト結果を正直に書く。**「設計済み」を「動作済み」と混同しない**。
 
 ## 8. 参考（公式）
