@@ -52,6 +52,7 @@
 | --- | --- |
 | 機能・非機能要件、P0/P1/P2 | [requirements.md](docs/requirements/requirements.md) |
 | 画面・Q1〜Q16・戻り先 | [screen-design.md](docs/design/screens/screen-design.md) |
+| UI配色・カラートークン・コントラスト | [color-tokens.md](docs/design/screens/ui/color-tokens.md) |
 | Drupal構成・責務・セキュリティ | [architecture.md](docs/design/architecture.md) |
 | Entity関連・DB・制約 | [er-diagram.md](docs/design/database/er-diagram.md) |
 | Drupalを選んだ理由 | [ADR 0001](docs/decisions/0001-drupal-data-model.md) |
