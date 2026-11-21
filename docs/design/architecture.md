@@ -20,7 +20,7 @@
 - **React、DRF、独立したREST APIは採用しない**。サーバーレンダリングを中心とし、チェック操作の部分更新にDrupal Ajaxを使う。
 - 1家族=1Drupal UserとしてChildプロフィールを持つ。家族内の人ごとの個別権限はなし。
 - 実装コードはDrupalの標準機能に沿う。Node bundleやフィールドの定義はConfig管理し、Item Entityはコードで定義する。
-- Childの4種アイコン/4色背景はDrupal Configの固定キーで管理し、テーマ内の許可済みSVG/CSSカラーにマッピングする。子ども選択の可変グリッドは[共通UI設計](screens/ui/p0-ui-design-system.md)に従う。
+- Childの**シマエナガ4種**（`ribbon`/`scarf`/`beret`/`flower`）と4色背景はDrupal Configの固定キーで管理し、テーマ内の承認済み固定PNG（`assets/brand/avatars/`を原本とする）とCSS色にマッピングする。子ども選択の可変グリッドは[共通UI設計](screens/ui/p0-ui-design-system.md)に従う。
 
 ## 2. システム全体
 
