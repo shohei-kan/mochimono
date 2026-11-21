@@ -75,7 +75,7 @@ Codexが書いたPHP/Drupalコードを、**開発者が仕様・変数・実行
 - [ ] 追加したテストが仕様を検証している（正常系・異常系・他User）。
 - [ ] テストを実際に実行し、コマンド・成功数・失敗内容を記載している。
 - [ ] PHPUnit/Drupal Browser/Kernel等の利用環境と、未実行理由が明確。
-- [ ] 再現手順と依存関係が`composer.lock`・Docker/READMEと一致する。
+- [ ] 再現手順と依存関係が`.ddev/config.yaml`・`composer.lock`・READMEと一致し、独立したComposeを前提にしない。
 - [ ] `.env`実値、DBダンプ、秘密鍵、認証Cookie、実在する子どもの氏名を含まない。
 
 ## 4. 特に見るべき処理の追跡例
