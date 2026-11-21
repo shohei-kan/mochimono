@@ -30,6 +30,8 @@ erDiagram
         string type "child"
         string title
         int uid FK
+        string field_avatar_key "rabbit|bear|apple|strawberry"
+        string field_card_color_key "pink|mint|yellow|lavender"
         boolean status
         datetime created
     }
@@ -79,10 +81,14 @@ erDiagram
 | `type` | `child` | Node bundle |
 | `title` | 文字列、trim後1〜30文字 | 子どもの表示名 |
 | `uid` | 自UserのID、必須 | データ所有者 |
+| `field_avatar_key` | `list_string`・単一値・必須。既定`rabbit` | P0の固定キー：`rabbit`、`bear`、`apple`、`strawberry` |
+| `field_card_color_key` | `list_string`・単一値・必須。既定`pink` | P0の固定キー：`pink`、`mint`、`yellow`、`lavender` |
 | `status` | Drupal Nodeの公開状態 | 公開可否とは別に、所有者認可を必須とする |
 | `created` | Drupal管理値 | 登録順判定に使用しない（Childの並びはUI仕様による） |
 
 **一意性**：同一`uid`内の`title`。Userが異なれば同名可。
+
+**プリセット値**：選択キーは許可リストからのみ保存。改ざんPOSTや不明なキーを拒否する。フィールド欠損の旧Childは描画時に`rabbit/pink`を安全に表示し、移行・補完は実装時に検証する。キーを自由なファイルパス／CSS値に展開しない。
 
 ### 3.3 Pattern（Node bundle `pattern`）
 
@@ -123,6 +129,7 @@ erDiagram
 | User | `users_field_data`などCore User用テーブル |
 | Child/Patternの基本フィールド | `node`、`node_field_data`などCore Nodeテーブル |
 | Pattern→Child参照 | `node__field_child`等、Drupal Field APIの生成テーブル |
+| Childプリセット | `node__field_avatar_key`、`node__field_card_color_key`等、Drupal Field APIの生成テーブル |
 | Patternアイコン | `node__field_icon_key`等、Drupal Field APIの生成テーブル |
 | Item | `mochimono_item`等、Entity定義・保存ハンドラーに従って生成されるテーブル |
 | 前回選択Pattern | Drupal Core `user.data`サービスに対応する`users_data`等のUser dataストレージ（API経由で扱う） |
@@ -140,6 +147,7 @@ erDiagram
 | DBR-005 | Child名はUser内、Pattern名はChild内、Item名はPattern内で重複不可 | 編集時の自己除外。異なるスコープ同名は許可 |
 | DBR-006 | `position >= 0`、`is_checked`はboolean | 初期値・ソートは`position`→ID |
 | DBR-007 | P0で所有者・親参照は変更不可 | フォーム表示とPOST両方で検証 |
+| DBR-008 | Childアイコン/背景色は4種・4色の固定キーだけ | フォーム・POSTで許可リスト検証。旧データの欠損時も安全に表示 |
 | DBR-008 | 削除後に孤立した子Entityが残らない | Entity APIで明示的に子→親順の削除 |
 | DBR-009 | 前回Patternの履歴は認可ではない | `user.data`読み出しのたびにNode/所有者/Child関係を検証 |
 
