@@ -7,6 +7,7 @@
 
 # Drupal-generated settings, uploaded/private files, and local overrides
 /web/sites/*/settings.php
+/web/sites/*/settings.ddev.php
 /web/sites/*/settings.local.php
 /web/sites/*/services.local.yml
 /web/sites/*/files/
@@ -45,3 +46,4 @@
 /.vscode/*
 !/.vscode/extensions.json
 !/.vscode/settings.json
+/.gitattributes
