@@ -16,7 +16,8 @@
 4. **Composer・Drush・XdebugはDDEV経由**で使用し、MacへのPHPやPostgreSQL直接導入を前提としない。VS CodeのXdebug接続はM-03の受け入れ条件。
 5. DDEV共有設定・`composer.lock`・Drupal Config Export・アプリソースをGitで管理。秘密値・DB実データ・端末固有設定は含めない。具体的な`.gitignore`はM-01で整備する。
 6. DDEVはWeb/DB以外にルーター等も管理するため、**「コンテナは2個だけ」の制約は設けない**。P0で本番デプロイ・外部公開構成を決めない。
-7. M-03で起動・設定復元・DB・Xdebugを**実測してREADMEへ記録**する。想定コマンドをテスト済みとして扱わない。
+7. Gitでは共有設定 **.ddev/config.yaml**、**composer.lock**、Config Export、アプリソースを追跡し、**.ddev/config.local.yaml**・端末固有設定・生成物・実データ・DBダンプ・秘密値を除外する。**.env**を必須にせず、プロジェクト独自の環境変数が必要になった時点で秘密値を含まない `.env.example` を追加する。実際の秘密値はGit管理外のローカル環境変数／設定から渡す。コミット前にステージ差分と **git status --ignored** を確認し、Git authorはGitHub noreplyメールを使う。
+8. M-03で起動・設定復元・DB・Xdebugを**実測してREADMEへ記録**する。想定コマンドをテスト済みとして扱わない。
 
 ## 採用理由と代替案
 
@@ -35,6 +36,10 @@ DDEV自体とDocker実行環境の導入が必要であり、設定バージョ�
 - M-02：VS Code拡張、PHP/Twig/YAMLの編集・Xdebug準備。
 - M-03：Drupal 11インストール、`ddev start`/`ddev launch`、`ddev composer`、`ddev drush`、`ddev psql`、`pg_trgm`、Xdebug、再起動、クリーン再現。
 - **このADRは設計上の決定であり、DDEV/Drupalの起動・検証完了を意味しない。**
+
+## M-01との関係
+
+[READMEのGit管理ポリシー](../../README.md#7-git管理秘密情報)とルートの .gitignore を参照。DDEV共有設定自体はM-03で追加し、秘密を含まない .ddev/config.yaml を追跡する。
 
 ## 参考（公式）
 
