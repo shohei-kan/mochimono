@@ -66,7 +66,9 @@
 
 ### SCR-002｜子どもをえらぶ（P0／FR-005）
 
-**表示**：ロゴ、見出し「だれの もちもの？」、自User所有のChildカード、歯車（SCR-010）。Childカードには**表示名＋選択済みのアイコン（rabbit/bear/apple/strawberry）＋背景色（pink/mint/yellow/lavender）**。Child 0件の案内。
+**画像原本**：[承認済みブランドアセット](../../../../assets/brand/README.md)の`avatars/shimaenaga-{ribbon,scarf,beret,flower}.png`。ユーザー画像や旧動物/果物キーを使用せず、許可されたキーから固定ファイルを選ぶ。
+
+**表示**：ロゴ、見出し「だれの もちもの？」、自User所有のChildカード、歯車（SCR-010）。Childカードには**表示名＋選択済みのアイコン（ribbon/scarf/beret/flower）＋背景色（pink/mint/yellow/lavender）**。Child 0件の案内。
 
 **動作**：カード全体を1つの押せる要素として当該ChildのSCR-003へ。前回Patternの初期選択はQ9。自User以外のChildは一覧・直接URLともに不可。
 
@@ -76,7 +78,7 @@
 
 ### SCR-003｜もちものチェック（P0／FR-006/007/008）
 
-**表示**：選択中Child名、選択Childの動物/果物アイコン（子ども切替→SCR-002）、歯車（設定→SCR-010）、所属Patternだけの横並びタブ、`checked / total`進捗とバー、Item一覧。
+**表示**：選択中Child名、選択Childのシマエナガの装飾違いアイコン（子ども切替→SCR-002）、歯車（設定→SCR-010）、所属Patternだけの横並びタブ、`checked / total`進捗とバー、Item一覧。
 
 **表示順**：Itemは`position`→Entity ID昇順。チェックON/OFFで行を移動しない。
 
@@ -96,7 +98,7 @@
 
 **管理一覧**：自UserのChildについてアイコン・名前・カード背景、各行に「編集」「削除」。別に「子どもを追加」。スマホはカード状、タブレット横はテーブル状表示も可。
 
-**新規・編集フォーム**：`title`（前後trim後1〜30文字、同一User内で重複不可）、`field_avatar_key`（固定4択、初期`rabbit`）、`field_card_color_key`（固定4択、初期`pink`）。4種のアイコンと4色から選択し、選択結果をプレビュー。編集時は保存済み値を初期選択。`uid`はログインUserから固定し、フォームから変更不可。
+**新規・編集フォーム**：`title`（前後trim後1〜30文字、同一User内で重複不可）、`field_avatar_key`（固定4択、初期`ribbon`）、`field_card_color_key`（固定4択、初期`pink`）。4種のアイコンと4色から選択し、選択結果をプレビュー。編集時は保存済み値を初期選択。`uid`はログインUserから固定し、フォームから変更不可。
 
 **保存と遷移**：入力検証→成功したらSCR-004の管理一覧へ。キャンセルは未保存・管理一覧へ。エラー時は入力値を維持して同フォームに留まる。
 
@@ -166,7 +168,7 @@
 
 - [ ] 家族用Userログイン→SCR-002→SCR-003→チェック保存→進捗→全件完了まで一連の動作が正しい。
 - [ ] 各管理画面から追加／編集／削除確認／一覧へ戻れる。
-- [ ] Childに `rabbit/bear/apple/strawberry`、`pink/mint/yellow/lavender` を任意に設定でき、SCR-002/003に表示できる。
+- [ ] Childに `ribbon/scarf/beret/flower`、`pink/mint/yellow/lavender` を任意に設定でき、SCR-002/003に表示できる。
 - [ ] 設定に入った元のチェック戻り先が、管理対象の切替や編集によって変わらない。
 
 ### 4.2 異常系・認可
