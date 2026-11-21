@@ -26,7 +26,7 @@
 
 | 優先度 | 範囲 | 備考 |
 | --- | --- | --- |
-| **P0** | User認証、Child/Pattern/Item CRUD、Childのプリセット（動物・フルーツ4種／背景4色）、選択・前回Pattern、Ajaxチェック、進捗と全件完了、設定管理画面、削除確認と連鎖、所有権、Docker、テスト・ドキュメント | まずGitHub-public-readyなコード |
+| **P0** | User認証、Child/Pattern/Item CRUD、Childのプリセット（動物・フルーツ4種／背景4色）、選択・前回Pattern、Ajaxチェック、進捗と全件完了、設定管理画面、削除確認と連鎖、所有権、DDEVローカル環境、テスト・ドキュメント | まずGitHub-public-readyなコード |
 | **P1** | 選択Patternのみ手動一括チェック解除と確認画面、Pattern/Itemのプリセットアイコン選択UI、細かな装飾 | P0完成後に着手 |
 | **P2** | Patternを別Childへコピー、Itemの手動並べ替え | 時間があれば |
 | **対象外** | React / DRF / 単独REST API、公開セルフ登録、子どもごとのログイン、日次履歴、自動リセット、ユーザーの画像アップロード、外部サービス・公開デモ | MVPを短期間に限定 |
@@ -89,7 +89,7 @@
 
 | ID | 観点 | 満たす条件・確認方法 |
 | --- | --- | --- |
-| NFR-001 | 環境再現 | クリーンな環境でREADME手順どおりDocker/Composer/Drupal/PostgreSQLを起動できる（実装後に確認） |
+| NFR-001 | 環境再現 | クリーンな環境でREADME手順どおりDDEV（Drupal 11 / PHP 8.4 / PostgreSQL 16）を起動し、Composer/Drush・設定反映を再現できる（M-03実装後に確認） |
 | NFR-002 | ユーザーデータ分離 | 別User・匿名から一覧、Node直接URL、Item URL、フォーム、Ajax、キャッシュ経由で閲覧・変更不可。テストで検証 |
 | NFR-003 | CSRF / XSS | Drupal SessionとForm APIの検証、Twigエスケープを利用。意図的な危険入力で確認 |
 | NFR-004 | データ整合性 | 参照不整合・所有者不一致・孤立Entity・重複を拒否し、削除・更新後のDBを確認 |
@@ -120,7 +120,7 @@
 
 | 項目 | 状態・対応 |
 | --- | --- |
-| Drupal / PHP / PostgreSQLの細かなパッチバージョン | 実装時に互換性確認してComposer lock・Containerのタグで固定する |
+| Drupal / PHP / PostgreSQLの細かなパッチバージョン | M-03で互換性と実動作を確認し、PHP/DB/WebサーバーはDDEV設定、Drupal依存はComposer lockで再現する |
 | Drupal Nodeの標準URL・Editフォームの認可 | Entity accessとNode accessを設計・テストする。認証User全員に見せる既定動作を放置しない |
 | 一意性制約と並行リクエスト | Nodeの複数テーブルにまたがるスコープ一意性は単純なDB UNIQUEで済まない。P0の検証と競合テストを明示する |
 | Ajaxフォーカスと操作の直列化 | Drupal Ajaxで実装し、スマホ・キーボードで確認する |
