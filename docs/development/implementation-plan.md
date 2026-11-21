@@ -10,14 +10,14 @@
 - Codexへ小さな単位で実装を依頼し、開発者が**実コードとデータの流れを説明できる**状態にする。
 - Issueは変更するFR・SCR、期待する動作、失敗条件、テストを明示する。**1Issue / 1PRは原則1機能**。
 - 実装中の仕様変更はdocsへ戻す。コードのために重要なセキュリティ要件を下げない。
-- リポジトリ作成・push・PRマージはユーザーの明示指示がある時だけ。現在は**ドキュメントのローカル準備段階**。
+- リポジトリ作成・push・PRマージはユーザーの明示指示がある時だけ。設計文書はGitHubに反映済みで、**DDEV/Drupalアプリの実装は未着手**。
 
 ## 2. 実装フェーズ
 
 | Phase | 内容 | 対象FR/SCR | 完了ゲート |
 | --- | --- | --- | --- |
 | **0** | GitHub・ローカル準備、文書・`.gitignore`・ライセンス | 共通 | 文書リンク・秘密情報チェック、リポジトリ管理方針の確認 |
-| **1** | Docker、Drupal、Composer、Drush、PostgreSQL 16+pg_trgm | NFR-001/007 | クリーンな環境で起動・Drupalインストール・設定反映可能 |
+| **1** | **DDEV**、Drupal 11、PHP 8.4、Nginx + PHP-FPM、Composer、Drush、PostgreSQL 16 + `pg_trgm` | NFR-001/007 | クリーンな環境で起動・Drupalインストール・設定反映可能 |
 | **2** | カスタムモジュール骨格、Child/Pattern Node bundle・Childプリセット2フィールド・Item Entity、Config Export | FR-002/003/004/013/014/021 | Entity定義が認識され、参照・制約・権限の基礎テストが通る |
 | **3** | User認証・権限分離、Child/Pattern/Item CRUDと削除連鎖・確認 | FR-001〜004/011〜016 | 自Userの操作可能、別Userは直接URL/POST/候補からアクセス不可 |
 | **4** | 子ども選択（可変グリッド・プリセット表示）・設定ハブ・管理対象引き継ぎ・戻り先・前回Pattern | FR-005/006/009/010/015/021 | Q1/Q2/Q5〜Q9/Q14/Q16の遷移と空状態の検証が通る |
@@ -34,19 +34,21 @@
 ### Phase 0 — リポジトリと文書
 
 - [ ] GitHub Privateリポジトリの名前・初期化方針をユーザーと確認して作成。
-- [ ] [全9ファイル](../../README.md#4-ドキュメント情報の正本)を登録し、リンクを検証。
+- [ ] [READMEで指定した正本文書](../../README.md#4-ドキュメント情報の正本)を登録し、リンクを検証。
 - [ ] `.gitignore`、`.env.example`（ダミー値のみ）、ライセンスの採用可否を決める。
 - [ ] Issue・PR・ブランチ・コミット・更新履歴の基本ルールを設定。
 - [ ] Git authorのメール公開設定とシークレットの履歴混入を確認。
 
-### Phase 1 — Docker / Drupal
+### Phase 1 — DDEV / Drupal
 
-- [ ] ComposerでDrupal 11のサポートされた組み合わせを作り、`composer.lock`を固定。
-- [ ] PostgreSQL 16+、Drupal対象DBに`pg_trgm`を有効化する。
+- [ ] Mac M1のDocker・DDEVを確認し、`drupal11`・docroot=`web`・`nginx-fpm`・PHP 8.4・DB`postgres:16`を初期設定として構成・検証する。
+- [ ] DDEV経由のComposerでDrupal 11のサポートされた組み合わせを導入し、`composer.lock`を固定する。
+- [ ] PostgreSQL 16で`pg_trgm`を有効化し、`ddev psql`で検証する。DBの種類とバージョンは初期作成前に決める。
 - [ ] PHP拡張・Web docroot・Drupal `settings.php`の安全な配置を整える。
-- [ ] Docker ComposeでWebとDBを起動し、秘密情報をGitへ含めない。
+- [ ] `ddev start`・`ddev launch`でWebに到達し、`ddev composer`・`ddev drush`、XdebugのON/OFF、VS Codeブレークポイントを検証する。
+- [ ] `.ddev/config.yaml`等の共有設定だけGit管理し、秘密値・個人設定・DB実データは除外。独立したアプリ用Docker Composeは作らない。
 - [ ] 管理者ログイン、Userのセルフ登録禁止、基本権限を設定する。
-- [ ] **初期化から設定復元までのコマンドを実測しREADMEへ記録**する。
+- [ ] `ddev describe`・`ddev psql`等で構成を実測し、**初期化から設定復元までのコマンドをREADMEへ記録**する（未実測を成功扱いしない）。
 
 ### Phase 2 — Entityと認可の基礎
 
@@ -88,7 +90,7 @@
 - [ ] Twig・CSSに[共通UI設計](../design/screens/ui/p0-ui-design-system.md)と[カラー](../design/screens/ui/color-tokens.md)を適用。ポップ配色・保護者向け漢字表記・可変グリッド・横2カラム・文字可読性・48px目安を確認。
 - [ ] PHPUnitのKernel/Functional、必要に応じFunctionalJavascriptとブラウザ手動確認。
 - [ ] 複数User・複数Child・複数Pattern・空状態・削除の結合テスト。
-- [ ] クリーンなボリュームからREADMEどおり再現、Composer/Drupal/DB起動を確認。
+- [ ] クリーンなDDEV環境からREADMEどおり再現し、Composer/Drupal/DB起動を確認する。
 - [ ] リポジトリ内とGit履歴の`.env`・秘密値・個人情報を確認。
 - [ ] 依存の脆弱性、不要な公開ポート、Drupal権限、デモ用架空データを監査。
 - [ ] テストの実行日時・コマンド・結果、未確認範囲をREADME/PRへ残す。
