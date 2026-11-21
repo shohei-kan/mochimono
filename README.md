@@ -114,11 +114,30 @@ mochimono/
 - Drupal/PHP 8.4・Composer/Drushの互換性をM-03で確認する。PHP・Webサーバー・DB構成はDDEV共有設定で、Drupal依存パッケージは`composer.lock`で再現する。
 - **PostgreSQL 16**を初期設定で採用し、Drupal用DBの`pg_trgm`拡張を有効化・確認する。DBがある状態での種類/バージョン変更には移行が必要。
 - DDEVの開発用ローカルURL/ルーターを使い、本番公開しない。PostgreSQLの外部ネットワーク公開設定を追加しない。
-- DDEVの共有可能な設定だけGit管理し、生成された`settings.php`の秘密値・個別環境設定・実ユーザーデータをコミットしない。具体的な除外ルールはM-01で整備する。
+- DDEVの共有可能な設定だけGit管理し、生成された`settings.php`の秘密値・個別環境設定・実ユーザーデータをコミットしない。除外ルールとコミット前の確認手順は「Git管理・秘密情報」を参照する。
 - Drupalの構成定義はConfig Exportで管理し、Content（Child・Pattern・Item・Userの実データ）と分離する。
 - ローカル環境でCRUD・チェック・認可・削除・再起動後の状態をテストする。
 
-## 7. GitHub公開前のチェック
+## 7. Git管理・秘密情報
+
+- Gitにはアプリのソース、Composerの **composer.json / composer.lock**、Drupalの再現可能なConfig Export、設計資料、DDEVの共有設定だけを含める。DDEVの共有設定は **.ddev/config.yaml** で管理する。端末固有の **.ddev/config.local.yaml** や **.ddev/config.*.yaml** は含めない。
+- DDEVの初期構成では `.env` は不要。プロジェクト独自の環境変数が必要になった時点で、変数名と設定例だけを記載した `.env.example` を追加する。実際の秘密値はローカル環境変数またはGit管理外の設定から渡す。
+- .gitignore で秘密値、DDEVの個人設定、生成物、アップロード／実データ、DBダンプを除外する。Drupalのソースや依存関係の再現に必要な composer.lock とConfig Exportは追跡対象にする。
+- Git authorにはGitHubのnoreplyメールを設定し、個人メールアドレスの公開を避ける。例：git config --local user.email "<GitHubのID>+<ユーザー名>@users.noreply.github.com"。GitHubで表示されるnoreplyアドレスを確認してから設定する。
+- コミット前に、ステージした差分・除外状態・メール設定を確認する。
+
+```sh
+git config --local user.email
+git status --short
+git status --ignored --short
+git diff --cached --check
+git diff --cached --name-only
+git diff --cached
+```
+
+最後の差分を目視し、秘密値、実在する子どもの情報、個人メール、DBダンプ、ローカル設定が含まれていないことを確認する。git status --ignored --short では意図したローカルファイルが除外されていること、共有する .ddev/config.yaml が除外されていないことも確認する。除外済みファイルも過去にコミット済みならGit履歴に残るため、.gitignore追加だけで秘密情報の漏えい対応を完了としない。
+
+## 8. GitHub公開前のチェック
 
 - [ ] ライセンス／README／セットアップ／動作画像（必要なら架空データ）を整える。
 - [ ] `.env`、秘密鍵、DBダンプ、ローカル設定、実名・個人情報がGit履歴にも含まれない。
@@ -127,7 +146,7 @@ mochimono/
 - [ ] DDEV起動、Drupalインストール、設定反映、テストをREADMEどおりに再現できる。
 - [ ] 実装状況とテスト結果を正直に書く。**「設計済み」を「動作済み」と混同しない**。
 
-## 8. 参考（公式）
+## 9. 参考（公式）
 
 - [Drupal: System requirements](https://www.drupal.org/docs/getting-started/system-requirements)
 - [Drupal: Database server requirements](https://www.drupal.org/docs/getting-started/system-requirements/database-server-requirements)

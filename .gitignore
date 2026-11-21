@@ -1,0 +1,43 @@
+# Composer-managed Drupal core and contributed packages
+/vendor/
+/web/core/
+/web/modules/contrib/
+/web/profiles/contrib/
+/web/themes/contrib/
+
+# Drupal-generated settings, uploaded/private files, and local overrides
+/web/sites/*/settings.php
+/web/sites/*/settings.local.php
+/web/sites/*/services.local.yml
+/web/sites/*/files/
+/private/
+/backups/
+
+# Database exports and local data snapshots
+*.sql
+*.sql.*
+*.dump
+*.backup
+
+# Secrets and local environment files (examples may be committed)
+/.env
+/.env.*
+!/.env.example
+!/.env.*.example
+
+# DDEV machine-specific files and generated state
+.ddev/config.local.yaml
+.ddev/config.*.yaml
+!.ddev/config.yaml
+.ddev/.env
+.ddev/.global_commands/
+.ddev/.homeadditions/
+.ddev/.dbimageBuild/
+.ddev/.webimageBuild/
+.ddev/.downloads/
+.ddev/.ssh/
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
