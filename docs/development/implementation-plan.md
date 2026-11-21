@@ -52,7 +52,7 @@
 
 ### Phase 2 — Entityと認可の基礎
 
-- [ ] `mochimono`モジュール骨格、`child`/`pattern` Node bundle、`field_child`/`field_icon_key`、Childの`field_avatar_key`/`field_card_color_key`（固定4択・既定値）をConfigで定義。
+- [ ] `mochimono`モジュール骨格、`child`/`pattern` Node bundle、`field_child`/`field_icon_key`、Childの`field_avatar_key`（`ribbon/scarf/beret/flower`、既定`ribbon`）/`field_card_color_key`（4色・既定`pink`）をConfigで定義。
 - [ ] **FR-021**：Child登録・編集のアイコン/カード色キーを許可リストで検証し、SCR-002/003と矛盾しない表示・フォールバックをテストする。
 - [ ] `mochimono_item` Content Entityの`name`、`pattern`、`is_checked`、`position`、`icon_key`、`created`、`changed`を定義。
 - [ ] 所有者判定の共通サービスと、Child/Pattern/Itemのview/update/delete/createアクセスを実装。
@@ -62,7 +62,7 @@
 
 ### Phase 3 — 管理機能
 
-- [ ] 自UserのChild・Pattern・ItemのCRUD一覧とDrupal標準/Entityフォーム。ChildフォームでP0のアイコン4種＋カード背景4色を選択・プレビューする。
+- [ ] 自UserのChild・Pattern・ItemのCRUD一覧とDrupal標準/Entityフォーム。ChildフォームでP0の[4羽のシマエナガPNG](../../assets/brand/README.md)＋カード背景4色を選択・プレビューする。旧動物/果物プリセットは使用しない。
 - [ ] SCR-010の3つの管理メニュー。
 - [ ] Q15の影響件数つき削除確認（Child→Pattern→Item、Pattern→Item）。
 - [ ] Q14の管理一覧への保存後リダイレクト（POST→Redirect→GET）。
