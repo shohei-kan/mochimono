@@ -2,18 +2,19 @@
 
 **状態：設計確定／実装・デプロイ・テスト未実施（2026-11-20）**。
 
-関連：[要件定義](../requirements/requirements.md) / [画面設計](screens/screen-design.md) / [UIカラートークン設計](screens/ui/color-tokens.md) / [DB・ER図](database/er-diagram.md) / [ADR 0001](../decisions/0001-drupal-data-model.md)
+関連：[要件定義](../requirements/requirements.md) / [画面設計](screens/screen-design.md) / [UIカラートークン設計](screens/ui/color-tokens.md) / [DB・ER図](database/er-diagram.md) / [ADR 0001](../decisions/0001-drupal-data-model.md) / [ADR 0002（DDEV）](../decisions/0002-ddev-local-development.md)
 
 ## 1. 基本設計
 
 | レイヤー | 技術・責務 |
 | --- | --- |
-| Web/CMS | Drupal 11、PHP 8.3以上（実際は選定するDrupalリリースの対応範囲を確認） |
+| Web/CMS | Drupal 11、PHP 8.4（M-03で予定、互換性・実動作を検証） |
 | テンプレート | Twig + カスタムテーマ（子ども向けUI）。色は `--mm-` 付きCSSトークンをテーマのアプリ領域で一元管理（[設計](screens/ui/color-tokens.md)） |
 | フォーム | Drupal Form API、Ajax API、Core Nodeフォーム・Userログイン |
-| データ | PostgreSQL 16以上 + `pg_trgm`、Drupal Entity API |
+| データ | PostgreSQL 16（`pg_trgm`有効化・検証）、Drupal Entity API |
 | データモデル | User（Core）／Child・Pattern（Node bundle）／Item（独自Content Entity） |
-| 実行 | ローカルDocker Compose、Composer、Drush、Drupal Config Export |
+| ローカル実行 | **DDEV**（`drupal11` / `web` docroot / `nginx-fpm` / PHP 8.4 / `postgres:16`）。DockerはDDEV内部で利用 |
+| 開発CLI | Composer、Drush、Xdebug（DDEV経由）、Drupal Config Export |
 | 仕様の守備範囲 | P0の再現可能なGitHub成果物を優先。公開デモ・AWSは対象外 |
 
 - **React、DRF、独立したREST APIは採用しない**。サーバーレンダリングを中心とし、チェック操作の部分更新にDrupal Ajaxを使う。
@@ -37,7 +38,7 @@ flowchart LR
 
 - ブラウザからはDrupal Route・Twigページ・Form APIフォームへアクセスする。
 - 認証・CSRF保護・フォーム検証はDrupalの標準基盤を使う。**所有権の判定は独自に設計し、必ずサーバーで行う**。
-- PostgreSQLのDBポートを外部公開しない。ローカル開発Web接続だけホストへ公開する予定。
+- DDEVの開発用URLとローカルルーターを利用する。PostgreSQLの外部ネットワーク公開ポートは追加せず、一般公開サーバーへの配備とは区別する。
 - 機密値はコンテナ環境変数・安全なローカル設定へ置き、Gitへ登録しない。
 
 ## 3. Drupalの責務分担
@@ -162,12 +163,13 @@ Drupal currentUser.uid
 
 ## 7. 実行環境・設定・テスト
 
-### 7.1 ローカル開発環境（Phase 3で実装）
+### 7.1 ローカル開発環境（Phase 1／M-03で実装）
 
-- Docker Compose：`web`（Drupal/PHP/Web Server）と`db`（PostgreSQL）、必要に応じた補助サービス。
-- PostgreSQL 16以上、`pg_trgm`拡張を対象DBで有効化。公式ドキュメント：<https://www.drupal.org/docs/getting-started/system-requirements/database-server-requirements>。
-- Composerの`composer.lock`、DrupalのConfig Export、モジュールコードをGit管理。`vendor`、ローカルDB、環境秘密値はGit管理しない。
-- `docker compose up`などの**実際のコマンドは構成ができ、再現テストした後にREADMEへ記載**する。起動済みとは扱わない。
+- **DDEVがDockerコンテナを管理する。** M-03で`.ddev/config.yaml`の`drupal11`、docroot=`web`、`nginx-fpm`、PHP 8.4、`postgres:16`を実装・検証する。
+- 独立したアプリ用Composeファイルを手書きする前提にはしない。DDEVのWeb/DBに加えルーター等が存在するため、**2コンテナ限定にはしない**。
+- PostgreSQL 16で`pg_trgm`を対象DBへ有効化・検証。公式ドキュメント：<https://www.drupal.org/docs/getting-started/system-requirements/database-server-requirements>。
+- DDEV共有設定、`composer.lock`、DrupalのConfig Export、モジュールコードをGit管理する。`vendor`、DB実データ、秘密値、個人固有のDDEV設定は管理しない（M-01で除外を整備）。
+- `ddev start`・`ddev launch`・`ddev composer`・`ddev drush`・`ddev psql`等を**M-03で実行・確認してからREADMEへ記載**する。現時点では起動・再現テスト未実施。
 - CoreのDrupal管理画面と一般User画面を確認できること。テストデータは架空名のみ。
 
 ### 7.2 テスト（P0）
@@ -193,4 +195,4 @@ Drupal currentUser.uid
 | P1/P2の作り込みで納期超過 | P0の再現性、認可、テスト、コードレビューを優先 |
 | Drupalのマイナーバージョン差分 | Composer lockと設定同期を正本とし、互換性を確認して更新 |
 
-設計判断の理由は[ADR 0001](../decisions/0001-drupal-data-model.md)を参照。
+DrupalとEntityの判断は[ADR 0001](../decisions/0001-drupal-data-model.md)、DDEV採用は[ADR 0002](../decisions/0002-ddev-local-development.md)を参照。

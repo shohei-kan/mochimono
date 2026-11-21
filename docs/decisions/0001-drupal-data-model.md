@@ -17,7 +17,7 @@ Mochimonoは子ども向け持ち物チェックアプリ。開発期間を限�
 3. **Item = 独自Content Entity `mochimono_item`**。名前、Pattern参照、チェック状態、表示順、アイコンキーをField APIで保持する。
 4. **Itemに独立した`uid`を設けない**。`Item.pattern → Pattern.field_child → Child.uid`を所有者判定に使い、`Pattern.uid == Child.uid == currentUser.uid`も必須とする。
 5. UserはDrupal Core User。管理者が発行し、公開セルフ登録を無効化する。家族内の個別ロール区別はしない。
-6. 保存先はPostgreSQL 16以上（`pg_trgm`）、Docker Composeでローカル開発する。
+6. 保存先はPostgreSQL 16以上（`pg_trgm`）、Docker Composeでローカル開発する。**※ローカル開発環境の選択のみ、[ADR 0002](0002-ddev-local-development.md)でDDEVに変更。PostgreSQL 16の方針は維持。**
 7. **GitHubで再現できるP0を最優先**し、公開サーバー・P1/P2の機能追加は必須にしない。
 
 ## 理由
