@@ -51,6 +51,7 @@
 ### Phase 2 — Entityと認可の基礎
 
 - [ ] `mochimono`モジュール骨格、`child`/`pattern` Node bundle、`field_child`/`field_icon_key`、Childの`field_avatar_key`/`field_card_color_key`（固定4択・既定値）をConfigで定義。
+- [ ] **FR-021**：Child登録・編集のアイコン/カード色キーを許可リストで検証し、SCR-002/003と矛盾しない表示・フォールバックをテストする。
 - [ ] `mochimono_item` Content Entityの`name`、`pattern`、`is_checked`、`position`、`icon_key`、`created`、`changed`を定義。
 - [ ] 所有者判定の共通サービスと、Child/Pattern/Itemのview/update/delete/createアクセスを実装。
 - [ ] Itemに`uid`を追加しない。Pattern.uidとChild.uid一致を検証する。
