@@ -24,6 +24,17 @@
 | レモンイエロー | `#FFD54F` | 達成演出・キラキラ |
 | ラベンダー | `#BBA3F4` | 控えめな補助アクセント |
 
+### 2.1 Childカード背景プリセット（P0）
+
+Childの`field_card_color_key`はHEXでなく、固定の色キーを保存する。カードの本文文字はココアブラウンを使用。
+
+| キー | 表示名 | HEX |
+| --- | --- | --- |
+| `pink` | ピンク | `#FFD1E3` |
+| `mint` | ミント | `#E6F8ED` |
+| `yellow` | イエロー | `#FFF2C5` |
+| `lavender` | ラベンダー | `#F0E7FF` |
+
 ## 3. UI用の補助色と状態トークン
 
 補助色は画面での役割を固定し、個別画面へ別のピンクを増やさない。
@@ -55,6 +66,12 @@
   --mm-yellow: #FFD54F;
   --mm-mint: #85D8A0;
   --mm-lavender: #BBA3F4;
+
+  /* Child card preset backgrounds */
+  --mm-child-pink: #FFD1E3;
+  --mm-child-mint: #E6F8ED;
+  --mm-child-yellow: #FFF2C5;
+  --mm-child-lavender: #F0E7FF;
 
   /* Surfaces & text */
   --mm-bg: #FFFBF5;
