@@ -18,13 +18,13 @@
 | --- | --- | --- | --- |
 | **0** | GitHub・ローカル準備、文書・`.gitignore`・ライセンス | 共通 | 文書リンク・秘密情報チェック、リポジトリ管理方針の確認 |
 | **1** | Docker、Drupal、Composer、Drush、PostgreSQL 16+pg_trgm | NFR-001/007 | クリーンな環境で起動・Drupalインストール・設定反映可能 |
-| **2** | カスタムモジュール骨格、Child/Pattern Node bundle・Item Entity、Config Export | FR-002/003/004/013/014 | Entity定義が認識され、参照・制約・権限の基礎テストが通る |
+| **2** | カスタムモジュール骨格、Child/Pattern Node bundle・Childプリセット2フィールド・Item Entity、Config Export | FR-002/003/004/013/014/021 | Entity定義が認識され、参照・制約・権限の基礎テストが通る |
 | **3** | User認証・権限分離、Child/Pattern/Item CRUDと削除連鎖・確認 | FR-001〜004/011〜016 | 自Userの操作可能、別Userは直接URL/POST/候補からアクセス不可 |
-| **4** | 子ども選択・設定ハブ・管理対象引き継ぎ・戻り先・前回Pattern | FR-005/006/009/010/015 | Q1/Q2/Q5〜Q9/Q14/Q16の遷移と空状態の検証が通る |
+| **4** | 子ども選択（可変グリッド・プリセット表示）・設定ハブ・管理対象引き継ぎ・戻り先・前回Pattern | FR-005/006/009/010/015/021 | Q1/Q2/Q5〜Q9/Q14/Q16の遷移と空状態の検証が通る |
 | **5** | 行全体チェック・Drupal Form API Ajax・進捗・完了表示 | FR-007/008 | 保存・通信失敗・連打・並び固定・0件・全件完了の検証が通る |
 | **6** | レスポンシブUI・アクセシビリティ・全体結合テスト | NFR-002〜006/008 | スマホとキーボードで利用でき、既知IDの越権操作不可 |
 | **7** | README起動手順・コードレビュー・公開前監査 | NFR-007/009/010 | クリーン再現、テスト結果、依存・秘密情報の監査済み |
-| **P1** | 手動リセット・確認、プリセットアイコンUI | FR-017/018 | P0への回帰がない |
+| **P1** | 手動リセット・確認、Pattern/ItemのプリセットアイコンUI | FR-017/018 | P0への回帰がない |
 | **P2** | Patternコピー、Item並び替え | FR-019/020 | コピー先の分離、順序の永続化、所有権テストが通る |
 
 フェーズは順番の目安。**認可とテストはPhase 2から横断して追加**し、Phase 6まで放置しない。
@@ -50,7 +50,7 @@
 
 ### Phase 2 — Entityと認可の基礎
 
-- [ ] `mochimono`モジュール骨格、`child`/`pattern` Node bundle、`field_child`/`field_icon_key`をConfigで定義。
+- [ ] `mochimono`モジュール骨格、`child`/`pattern` Node bundle、`field_child`/`field_icon_key`、Childの`field_avatar_key`/`field_card_color_key`（固定4択・既定値）をConfigで定義。
 - [ ] `mochimono_item` Content Entityの`name`、`pattern`、`is_checked`、`position`、`icon_key`、`created`、`changed`を定義。
 - [ ] 所有者判定の共通サービスと、Child/Pattern/Itemのview/update/delete/createアクセスを実装。
 - [ ] Itemに`uid`を追加しない。Pattern.uidとChild.uid一致を検証する。
@@ -59,7 +59,7 @@
 
 ### Phase 3 — 管理機能
 
-- [ ] 自UserのChild・Pattern・ItemのCRUD一覧とDrupal標準/Entityフォーム。
+- [ ] 自UserのChild・Pattern・ItemのCRUD一覧とDrupal標準/Entityフォーム。ChildフォームでP0のアイコン4種＋カード背景4色を選択・プレビューする。
 - [ ] SCR-010の3つの管理メニュー。
 - [ ] Q15の影響件数つき削除確認（Child→Pattern→Item、Pattern→Item）。
 - [ ] Q14の管理一覧への保存後リダイレクト（POST→Redirect→GET）。
@@ -67,7 +67,7 @@
 
 ### Phase 4 — 選択・履歴・遷移
 
-- [ ] SCR-002 子どもカード、SCR-003 Pattern横並びタブ、空状態。
+- [ ] SCR-002 子どもカードの可変グリッドとプリセット表示、SCR-003の選択Childアイコンでの切替／Pattern横並びタブ、空状態。
 - [ ] Q7の選択値引き継ぎ、Child変更時にPatternを選択解除。
 - [ ] Q8のチェック戻り元（管理対象とは別の文脈）、別タブでの独立性、削除済みの代替画面。
 - [ ] Q9の`user.data`（子ども単位）。明示タブ選択時だけ履歴保存、有効性を再確認。
@@ -84,7 +84,7 @@
 
 ### Phase 6〜7 — 仕上げ・GitHub公開準備
 
-- [ ] Twig・CSSのスマホ対応、パステルピンク、文字の可読性、タップ48px目安。
+- [ ] Twig・CSSに[共通UI設計](../design/screens/ui/p0-ui-design-system.md)と[カラー](../design/screens/ui/color-tokens.md)を適用。ポップ配色・保護者向け漢字表記・可変グリッド・横2カラム・文字可読性・48px目安を確認。
 - [ ] PHPUnitのKernel/Functional、必要に応じFunctionalJavascriptとブラウザ手動確認。
 - [ ] 複数User・複数Child・複数Pattern・空状態・削除の結合テスト。
 - [ ] クリーンなボリュームからREADMEどおり再現、Composer/Drupal/DB起動を確認。
