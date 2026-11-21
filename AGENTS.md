@@ -22,6 +22,7 @@
 ## 3. 技術上の絶対条件
 
 - Drupal 11 + PHP + Twig + Drupal Form API/Ajax + PostgreSQL。React/Vite/独立REST APIは作らない。
+- **ローカル開発の基準はDDEV**（M-03）：`drupal11` / docroot=`web` / PHP 8.4 / `nginx-fpm` / `postgres:16`。DockerをDDEV内部で使用するが、独立したアプリ用Compose構成を追加しない。設定と互換性・動作はM-03で検証する。
 - Child = `child` Node bundle、Pattern = `pattern` Node bundle、Item = `mochimono_item` 独自Drupal Content Entity。
 - Itemに所有者`uid`を追加しない。`Item.pattern → Pattern.field_child → Child.uid`をたどり、`Pattern.uid === Child.uid`も検証する。
 - 家族が共通Userでログインし、別Userのデータを**一覧・直接URL・フォーム・Ajax・参照候補・キャッシュ**から隔離する。
