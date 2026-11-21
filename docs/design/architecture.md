@@ -19,6 +19,7 @@
 - **React、DRF、独立したREST APIは採用しない**。サーバーレンダリングを中心とし、チェック操作の部分更新にDrupal Ajaxを使う。
 - 1家族=1Drupal UserとしてChildプロフィールを持つ。家族内の人ごとの個別権限はなし。
 - 実装コードはDrupalの標準機能に沿う。Node bundleやフィールドの定義はConfig管理し、Item Entityはコードで定義する。
+- Childの4種アイコン/4色背景はDrupal Configの固定キーで管理し、テーマ内の許可済みSVG/CSSカラーにマッピングする。子ども選択の可変グリッドは[共通UI設計](screens/ui/p0-ui-design-system.md)に従う。
 
 ## 2. システム全体
 
@@ -44,7 +45,7 @@ flowchart LR
 | コンポーネント | 何をするか | 何をしないか |
 | --- | --- | --- |
 | Drupal Core User | ログイン・ログアウト・Session・管理者によるUser管理 | 公開セルフ登録（無効）、Childプロフィール機能 |
-| Child Node (`child`) | 名前・所有者・Drupal標準CRUD | Pattern/Itemを自動CASCADEするとは扱わない |
+| Child Node (`child`) | 名前・所有者・Drupal標準CRUD、P0で`field_avatar_key`と`field_card_color_key`を管理 | Pattern/Itemの自動CASCADEや任意画像アップロードはしない |
 | Pattern Node (`pattern`) | 名前・Owner・`field_child`参照・`field_icon_key` | ほかのUserのChild参照を許さない |
 | Item Content Entity (`mochimono_item`) | `name`・`pattern`・`is_checked`・`position`・`icon_key` | 独立したUser`uid`を持たない |
 | 独自Controller/Twig | 子ども選択・チェック一覧・管理ハブ・管理一覧 | クライアントのIDだけで閲覧を認可しない |
