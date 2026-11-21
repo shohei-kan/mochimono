@@ -2,14 +2,14 @@
 
 **状態：設計確定／実装・デプロイ・テスト未実施（2026-11-20）**。
 
-関連：[要件定義](../requirements/requirements.md) / [画面設計](screens/screen-design.md) / [DB・ER図](database/er-diagram.md) / [ADR 0001](../decisions/0001-drupal-data-model.md)
+関連：[要件定義](../requirements/requirements.md) / [画面設計](screens/screen-design.md) / [UIカラートークン設計](screens/ui/color-tokens.md) / [DB・ER図](database/er-diagram.md) / [ADR 0001](../decisions/0001-drupal-data-model.md)
 
 ## 1. 基本設計
 
 | レイヤー | 技術・責務 |
 | --- | --- |
 | Web/CMS | Drupal 11、PHP 8.3以上（実際は選定するDrupalリリースの対応範囲を確認） |
-| テンプレート | Twig + カスタムテーマ（チェック画面の子ども向けUI） |
+| テンプレート | Twig + カスタムテーマ（子ども向けUI）。色は `--mm-` 付きCSSトークンをテーマのアプリ領域で一元管理（[設計](screens/ui/color-tokens.md)） |
 | フォーム | Drupal Form API、Ajax API、Core Nodeフォーム・Userログイン |
 | データ | PostgreSQL 16以上 + `pg_trgm`、Drupal Entity API |
 | データモデル | User（Core）／Child・Pattern（Node bundle）／Item（独自Content Entity） |
@@ -52,7 +52,7 @@ flowchart LR
 | Domainサービス（独自） | 所有者解決、参照検証、Pattern初期選択、集計、削除連鎖等の共通処理 | Drupal標準Entity CRUDを不必要に置き換えない |
 | Drupal Config | Node bundle・フィールド・権限・設定を再現 | 実在するUser/Child/Pattern/Itemを配布しない |
 
-**実装時の配置案（未作成）**：`web/modules/custom/mochimono/`にrouting・services・Controller・Form・Entity・Access・tests、`web/themes/custom/mochimono_theme/`にTwig/CSS/JS。具体的なクラス名・Route名はPhase 3〜4で決める。
+**実装時の配置案（未作成）**：`web/modules/custom/mochimono/`にrouting・services・Controller・Form・Entity・Access・tests、`web/themes/custom/mochimono_theme/`にTwig/CSS/JS。色は `docs/design/screens/ui/color-tokens.md` の設計をテーマの共通CSSへ反映する（アプリ領域にスコープし、Drupal Core管理画面のスタイルを巻き込まない）。具体的なクラス名・Route名はPhase 3〜4で決める。
 
 ## 4. 画面とルーティングの責務
 
