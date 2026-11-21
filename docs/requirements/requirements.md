@@ -26,7 +26,7 @@
 
 | 優先度 | 範囲 | 備考 |
 | --- | --- | --- |
-| **P0** | User認証、Child/Pattern/Item CRUD、Childのプリセット（動物・フルーツ4種／背景4色）、選択・前回Pattern、Ajaxチェック、進捗と全件完了、設定管理画面、削除確認と連鎖、所有権、DDEVローカル環境、テスト・ドキュメント | まずGitHub-public-readyなコード |
+| **P0** | User認証、Child/Pattern/Item CRUD、Childのプリセット（シマエナガの装飾4種／背景4色）、選択・前回Pattern、Ajaxチェック、進捗と全件完了、設定管理画面、削除確認と連鎖、所有権、DDEVローカル環境、テスト・ドキュメント | まずGitHub-public-readyなコード |
 | **P1** | 選択Patternのみ手動一括チェック解除と確認画面、Pattern/Itemのプリセットアイコン選択UI、細かな装飾 | P0完成後に着手 |
 | **P2** | Patternを別Childへコピー、Itemの手動並べ替え | 時間があれば |
 | **対象外** | React / DRF / 単独REST API、公開セルフ登録、子どもごとのログイン、日次履歴、自動リセット、ユーザーの画像アップロード、外部サービス・公開デモ | MVPを短期間に限定 |
@@ -63,7 +63,7 @@
 | FR-018 | アイコン選択 | Pattern/Itemの保存済み`icon_key`からプリセットを選択・表示できる | P1 |
 | FR-019 | Patternコピー | 自Userの別Childに名前を付けてコピー。独立したItemは未チェックで作成 | P2 |
 | FR-020 | Item並び替え | 管理画面で並び順を変更・永続化。チェック操作では順序不変 | P2 |
-| FR-021 | Childのプリセット選択 | うさぎ・くま・りんご・いちごの固定アイコン4種とピンク・ミント・イエロー・ラベンダーの背景色4種をChildごとにP0で選択・保存・表示する | P0 |
+| FR-021 | Childのプリセット選択 | リボン・マフラー・ベレー帽・花のシマエナガ固定アイコン4種とピンク・ミント・イエロー・ラベンダーの背景色4種をChildごとにP0で選択・保存・表示する | P0 |
 
 ### 4.1 入力・データ規則
 
@@ -71,9 +71,9 @@
 - Item自体に`uid`は設けない。Item→Pattern→Child→Userで所有者を決定し、Pattern.uidとChild.uid一致を要求する。
 - 同じ名前の許容範囲は**Child = User単位、Pattern = Child単位、Item = Pattern単位**。編集時は自分自身を重複判定から除外。P0では前後の余分な空白を除去して完全一致で比較する。
 - `is_checked`は新規時`FALSE`、`position`は整数で初期表示順に利用。P0でチェックを付けても表示順は変わらない。
-- **ChildはP0**で`field_avatar_key`（`rabbit`/`bear`/`apple`/`strawberry`、初期値`rabbit`）と`field_card_color_key`（`pink`/`mint`/`yellow`/`lavender`、初期値`pink`）を必須・単一値の`list_string`として保持。4択の許可外キーはサーバーで保存拒否。表示時に欠損・未知値があれば安全な既定値を使う。
+- **ChildはP0**で`field_avatar_key`（`ribbon`/`scarf`/`beret`/`flower`、初期値`ribbon`）と`field_card_color_key`（`pink`/`mint`/`yellow`/`lavender`、初期値`pink`）を必須・単一値の`list_string`として保持。4択の許可外キーはサーバーで保存拒否。表示時に欠損・未知値があれば安全な既定値を使う。
 - **Pattern/Itemの**`icon_key`はP0からフィールドとして持ち、既定は`other`。**選択UIはP1**で、Childとは別。
-- プリセット画像は固定SVG、背景はCSSトークンにマッピングする。ユーザーによる画像アップロードや任意HEX指定は作らない。
+- プリセット画像は[承認済み4羽の透過PNG](../../assets/brand/README.md)への固定マッピングを使い、背景はCSSトークンにマッピングする。ロゴ・ファビコンも同一ブランド素材で統一する。ユーザーによる画像アップロードや任意HEX指定は作らない。
 - Patternを別Childへ付け替える操作、Itemを別Patternへ付け替える操作はP0で提供しない。
 - 削除はDrupal Entity API側で連鎖処理する。Nodeの参照フィールドのみでSQLの`ON DELETE CASCADE`が働くとは想定しない。
 - 名前の並行登録による競合を含む制約強制方法は実装時にテストし、担保できない条件を「保証済み」と表記しない。
@@ -106,7 +106,7 @@
 
 - [ ] 新規セットアップした環境でDrupalが起動し、管理者が家族用Userを発行できる。
 - [ ] ログイン → Child選択 → Patternタブ → Itemチェック → 進捗・完了まで通して操作できる。
-- [ ] Child登録・編集でアイコン4種・背景4色を保存でき、SCR-002とSCR-003に反映される。未指定は`rabbit/pink`、不正キーは拒否される。
+- [ ] Child登録・編集でアイコン4種・背景4色を保存でき、SCR-002とSCR-003に反映される。未指定は`ribbon/pink`、不正キーは拒否される。
 - [ ] SCR-002はスマホ1列、タブレット縦で基本2列、タブレット横は最大4列を目安とした**可変グリッド**で、子ども1/2/3/5人でも自然に折り返す。
 - [ ] チェックはAjaxでDBに保存され、更新後・再ログイン後も状態を保持する。
 - [ ] Childごとの前回Pattern記憶と削除済みPatternの例外が期待どおり動作する。

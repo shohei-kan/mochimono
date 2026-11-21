@@ -30,7 +30,7 @@ erDiagram
         string type "child"
         string title
         int uid FK
-        string field_avatar_key "rabbit|bear|apple|strawberry"
+        string field_avatar_key "ribbon|scarf|beret|flower"
         string field_card_color_key "pink|mint|yellow|lavender"
         boolean status
         datetime created
@@ -81,14 +81,14 @@ erDiagram
 | `type` | `child` | Node bundle |
 | `title` | 文字列、trim後1〜30文字 | 子どもの表示名 |
 | `uid` | 自UserのID、必須 | データ所有者 |
-| `field_avatar_key` | `list_string`・単一値・必須。既定`rabbit` | P0の固定キー：`rabbit`、`bear`、`apple`、`strawberry` |
+| `field_avatar_key` | `list_string`・単一値・必須。既定`ribbon` | P0の固定キー：`ribbon`、`scarf`、`beret`、`flower` |
 | `field_card_color_key` | `list_string`・単一値・必須。既定`pink` | P0の固定キー：`pink`、`mint`、`yellow`、`lavender` |
 | `status` | Drupal Nodeの公開状態 | 公開可否とは別に、所有者認可を必須とする |
 | `created` | Drupal管理値 | 登録順判定に使用しない（Childの並びはUI仕様による） |
 
 **一意性**：同一`uid`内の`title`。Userが異なれば同名可。
 
-**プリセット値**：選択キーは許可リストからのみ保存。改ざんPOSTや不明なキーを拒否する。フィールド欠損の旧Childは描画時に`rabbit/pink`を安全に表示し、移行・補完は実装時に検証する。キーを自由なファイルパス／CSS値に展開しない。
+**プリセット値**：選択キーは許可リストからのみ保存。改ざんPOSTや不明なキーを拒否する。フィールド欠損の旧Childは描画時に`ribbon/pink`を安全に表示し、移行・補完は実装時に検証する。キーを自由なファイルパス／CSS値に展開しない。承認済みの`assets/brand/avatars/shimaenaga-{ribbon,scarf,beret,flower}.png`を固定マッピングする。旧`rabbit/bear/apple/strawberry`は**実装前の廃止案**として値を保存しない。
 
 ### 3.3 Pattern（Node bundle `pattern`）
 

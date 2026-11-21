@@ -61,10 +61,11 @@
 | Entity関連・DB・制約 | [er-diagram.md](docs/design/database/er-diagram.md) |
 | Drupalを選んだ理由 | [ADR 0001](docs/decisions/0001-drupal-data-model.md) |
 | DDEV採用・開発環境の決定 | [ADR 0002](docs/decisions/0002-ddev-local-development.md) |
+| アバターを4羽のシマエナガに統一した変更 | [ADR 0003](docs/decisions/0003-shimaenaga-avatar-brand-refresh.md) |
 | 実装順・各段階の完了条件 | [implementation-plan.md](docs/development/implementation-plan.md) |
 | 人間が行うレビュー観点 | [code-review.md](docs/development/code-review.md) |
 | Codexの作業上の約束 | [AGENTS.md](AGENTS.md) |
-| ブランドロゴ・ファビコン原本 | [assets/brand/README.md](assets/brand/README.md) |
+| ブランドロゴ・ファビコン・子ども用4アイコン原本 | [assets/brand/README.md](assets/brand/README.md) |
 
 - **仕様本文はdocsを正本**とし、Issueに全文複製しない。変更理由はPRとADRへ記録する。
 - 画面の細部はscreen-design.md、データの正規化・参照はer-diagram.mdに記載する。
@@ -82,7 +83,8 @@ mochimono/
 │       ├── README.md
 │       ├── logo-main.png
 │       ├── logo-horizontal.png
-│       └── icons/     # favicon.ico / PNG各サイズ
+│       ├── icons/     # favicon.ico / PNG各サイズ
+│       └── avatars/   # shimaenaga-{ribbon,scarf,beret,flower}.png
 └── docs/
     ├── requirements/
     │   └── requirements.md
@@ -94,7 +96,8 @@ mochimono/
     │       └── screen-design.md
     ├── decisions/
     │   ├── 0001-drupal-data-model.md
-    │   └── 0002-ddev-local-development.md
+    │   ├── 0002-ddev-local-development.md
+    │   └── 0003-shimaenaga-avatar-brand-refresh.md
     └── development/
         ├── implementation-plan.md
         └── code-review.md
