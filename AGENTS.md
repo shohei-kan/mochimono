@@ -14,6 +14,8 @@
 4. [er-diagram.md](docs/design/database/er-diagram.md)：Node / Content Entity、所有権、重複制約、削除。
 5. [implementation-plan.md](docs/development/implementation-plan.md)：着手順・ゲート。
 6. [code-review.md](docs/development/code-review.md)：レビュー項目。
+7. [p0-ui-design-system.md](docs/design/screens/ui/p0-ui-design-system.md)：確定ワイヤーの共通UI仕様。
+8. [p0-screen-implementation-spec.md](docs/design/screens/ui/p0-screen-implementation-spec.md)：P0全8画面のCodex向け実装契約。
 
 内容が矛盾する場合は独断で仕様を変えず、差異・影響・提案を報告する。要件変更なら関連文書を同じPRで直す。**実装都合でP1/P2をP0へ無断追加しない**。
 
@@ -27,7 +29,7 @@
 - チェック行全体の操作、希望する真偽値を保存、Ajax成功後に行と進捗を部分更新。チェック操作で並べ替えない。
 - 子どもごとの前回PatternはDrupal Core `user.data`を第一候補とし、**選択履歴を権限の根拠にしない**。
 - 管理ハブの3メニュー、設定に入る前のチェック戻り元、CRUD後に元の管理一覧へ戻るルールを守る。
-- P0は一括リセット・コピー・ドラッグ&ドロップ・モーダル・アイコン選択UIを**作らない**（設計のみ、優先度を参照）。
+- P0は一括リセット・Patternコピー・Itemドラッグ&ドロップ・モーダル・**Pattern/Itemの**アイコン選択UIを作らない。**Childの動物/フルーツ固定アイコン4種と背景色4色の選択はP0必須の例外**。Childの2フィールドをConfigで管理し、許可外キーを保存拒否する。
 
 ## 4. Drupalの実装ルール
 
@@ -38,6 +40,7 @@
 - 保存状態はサーバー・DBを正とし、Ajax成功前の見た目を確定状態にしない。二重送信・連打・逆順応答・通信失敗を想定する。
 - Child / Pattern / Itemの削除連鎖は**明示的なEntity削除処理**と検証で実装する。NodeのReference Fieldだけで自動CASCADEになると想定しない。
 - Node Config・フィールド定義・権限等はConfig Exportやモジュール設定の再現可能な形で管理する。Contentを設定エクスポートに混ぜない。
+- Childのプリセットキーは`list_string`の単一値。描画はテーマ内の許可済みSVG/CSS色だけを参照し、不明な値を任意ファイルパスに変換しない。
 - 実装時は依存性注入・疎結合・明瞭なメソッド名を優先。複雑な独自仕組みをDrupal標準機能より優先しない。
 - PHPコードはDrupal Coding Standardsに従う。ドキュメントのkebab-case命名規約をPHPクラス・Drupal機械名へ機械的に適用しない。
 
