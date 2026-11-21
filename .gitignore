@@ -40,4 +40,8 @@
 # OS/editor noise
 .DS_Store
 .idea/
-.vscode/
+
+# VS Code workspace settings shared by the project
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/settings.json
