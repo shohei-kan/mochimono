@@ -7,6 +7,14 @@
 
 共通参照：[要件定義](../../../requirements/requirements.md)／[画面設計](../screen-design.md)／[ER図](../../database/er-diagram.md)／[配色](color-tokens.md)。
 
+## 確定ワイヤー参考画像
+
+- [P0全8画面の一覧](../wireframes/p0-eight-screens.png)
+- [SCR-002「子どもをえらぶ」可変グリッド（スマホ・タブレット縦横・人数別）](../wireframes/scr002-variable-grid.png)
+- [画像の位置付け・注意事項](../wireframes/README.md)
+
+**レイアウトの参考資料**であり、画面の機能・文言・P0/P1/P2の優先度は本書と[画面別実装仕様](p0-screen-implementation-spec.md)を優先する。画像下部にある「GitHub未更新」等は制作時点の注記であり、現在の反映状況を示さない。
+
 ## 0. 仕様の扱い
 
 - **既存確定事項**：Q1〜Q16の画面動作、データ所有権、Ajax、削除・戻り先、UI配色。

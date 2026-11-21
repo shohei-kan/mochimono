@@ -44,7 +44,7 @@
 5. 全件チェック済み（Itemが1件以上）のとき、同じ画面に「ぜんぶ できた！」を表示する。
 6. データの変更・ログアウトは「おうちの人の せってい」から行う。
 
-> P0確定ワイヤーの**実装可能な文字仕様**は[共通UI設計](docs/design/screens/ui/p0-ui-design-system.md)と[8画面実装仕様](docs/design/screens/ui/p0-screen-implementation-spec.md)を参照。生成画像の誤記やP0対象外機能をそのまま実装しないでください。レビューPNGはREADMEには埋め込んでいません。
+> P0確定ワイヤーの**実装可能な文字仕様**は[共通UI設計](docs/design/screens/ui/p0-ui-design-system.md)と[8画面実装仕様](docs/design/screens/ui/p0-screen-implementation-spec.md)を参照。生成画像の誤記やP0対象外機能をそのまま実装しないでください。[参考画像2枚はこちら](docs/design/screens/wireframes/README.md)。
 
 ## 4. ドキュメント（情報の正本）
 
@@ -54,6 +54,7 @@
 | 画面・Q1〜Q16・戻り先 | [screen-design.md](docs/design/screens/screen-design.md) |
 | UI配色・カラートークン・コントラスト | [color-tokens.md](docs/design/screens/ui/color-tokens.md) |
 | P0確定ワイヤー・共通UI部品 | [p0-ui-design-system.md](docs/design/screens/ui/p0-ui-design-system.md) |
+| P0全8画面・SCR-002可変グリッドの参考画像 | [wireframes/README.md](docs/design/screens/wireframes/README.md) |
 | P0全8画面のCodex向け実装仕様 | [p0-screen-implementation-spec.md](docs/design/screens/ui/p0-screen-implementation-spec.md) |
 | Drupal構成・責務・セキュリティ | [architecture.md](docs/design/architecture.md) |
 | Entity関連・DB・制約 | [er-diagram.md](docs/design/database/er-diagram.md) |
