@@ -47,3 +47,7 @@
 !/.vscode/extensions.json
 !/.vscode/settings.json
 /.gitattributes
+
+# Drupal Scaffold templates
+/web/sites/default/default.services.yml
+/web/sites/default/default.settings.php
