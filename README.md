@@ -2,8 +2,9 @@
 
 ![Mochimono 横長ロゴ（シマエナガとチェックリスト）](assets/brand/logo-horizontal.png)
 
-> **状態：設計確定／実装・起動・テスト未実施（2026-11-20）**  
-> この版は設計ドキュメントを中心とした初期状態です。Drupalアプリの実装・動作確認・公開は未完了です。
+> **状態：設計確定／MacでDrupal開発環境を構築済み**
+>
+> Mochimonoのアプリ機能は設計段階です。開発環境の確認結果は「ローカル起動」を参照してください。
 
 ## 1. 目的
 
@@ -20,7 +21,7 @@
 
 | 項目 | 採用方針 |
 | --- | --- |
-| CMS / サーバー | Drupal 11 / PHP 8.4（M-03で予定、実装時に互換性確認） |
+| CMS / サーバー | Drupal 11 / PHP 8.4 |
 | HTML | Twig / Drupal Form API / Drupal Ajax API |
 | データベース | PostgreSQL 16以上（`pg_trgm`有効化） |
 | ローカル開発環境 | **DDEV**（Dockerを内部利用、`drupal11` / `web` / Nginx + PHP-FPM / PostgreSQL 16） |
@@ -103,20 +104,70 @@ mochimono/
         └── code-review.md
 ```
 
-実装着手後は`web/modules/custom/mochimono/`、`web/themes/custom/`、Drupal設定エクスポート、`.ddev/config.yaml`等のDDEV共有設定、Composer関連ファイル、テストを追加する。**上記以外のコード構成は現時点で未作成**。
+開発環境は `.ddev/config.yaml`、`composer.json`、`composer.lock` で管理し、Drupalのドキュメントルートは `web/` とする。アプリ実装では `web/modules/custom/mochimono/`、`web/themes/custom/`、Drupal設定エクスポート、テストを追加する。
 
-## 6. ローカル起動とテスト（未実装）
+## 6. ローカル起動
 
-**DDEV環境はまだ作成・起動・検証していないため、動作を保証できる起動コマンドはありません。** M-03で`drupal11`、docroot=`web`、PHP 8.4、`nginx-fpm`、`postgres:16`のDDEV環境を構築する。`ddev start`・`ddev launch`・`ddev composer`・`ddev drush`・`ddev psql`およびXdebug操作を実際に確認した後、`git clone`から設定反映・テストUser発行・停止/再起動・テストまでの**再現可能なコマンド**を記載する。独立したアプリ用Docker Compose/DockerfileはMVPの前提としない。
+### Macでの実測環境
 
-初期環境で満たす必要がある条件：
+| 項目 | バージョン |
+| --- | --- |
+| DDEV | v1.25.6 |
+| PHP | 8.4 |
+| PostgreSQL | 16 |
+| Drupal | 11.4.13 |
+| Drush | 13.8.1.0 |
 
-- Drupal/PHP 8.4・Composer/Drushの互換性をM-03で確認する。PHP・Webサーバー・DB構成はDDEV共有設定で、Drupal依存パッケージは`composer.lock`で再現する。
-- **PostgreSQL 16**を初期設定で採用し、Drupal用DBの`pg_trgm`拡張を有効化・確認する。DBがある状態での種類/バージョン変更には移行が必要。
-- DDEVの開発用ローカルURL/ルーターを使い、本番公開しない。PostgreSQLの外部ネットワーク公開設定を追加しない。
-- DDEVの共有可能な設定だけGit管理し、生成された`settings.php`の秘密値・個別環境設定・実ユーザーデータをコミットしない。除外ルールとコミット前の確認手順は「Git管理・秘密情報」を参照する。
-- Drupalの構成定義はConfig Exportで管理し、Content（Child・Pattern・Item・Userの実データ）と分離する。
-- ローカル環境でCRUD・チェック・認可・削除・再起動後の状態をテストする。
+DDEVの共有設定は `drupal11`、docroot は `web`、Webサーバーは `nginx-fpm`、データベースは `postgres:16`。Composerは `composer.lock` の依存バージョンを使う。
+
+### 新規セットアップ
+
+Docker DesktopとDDEVをインストール済みのMacで、Mochimonoのチェックアウトを用意する。コマンドはリポジトリのルートで実行する。
+
+1. Docker Desktopを起動し、Docker Engineの起動を待つ。
+2. DDEVを起動する。
+
+   ```sh
+   ddev start
+   ```
+
+3. Composerの依存パッケージをインストールする。
+
+   ```sh
+   ddev composer install
+   ```
+
+4. Drupalが使用するPostgreSQLの `db` に `pg_trgm` を有効化し、結果に `pg_trgm` が1行表示されることを確認する。
+
+   ```sh
+   ddev psql -d db -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
+   ddev psql -d db -Atc "SELECT extname FROM pg_extension WHERE extname = 'pg_trgm';"
+   ```
+
+5. Drupalを初期化する。**`site:install` は新規DB専用。既存サイトのDBで実行すると既存テーブルとデータを削除し得る。** 初期化時の出力には管理者パスワードやログイン用リンクが含まれるため、共有ログや文書に貼り付けない。
+
+   ```sh
+   ddev drush site:install standard --site-name=Mochimono
+   ```
+
+6. DrupalのブートストラップとDB接続を確認する。
+
+   ```sh
+   ddev drush status
+   ```
+
+7. DDEVのローカルURLをブラウザで開き、Drupalのページが表示されることを確認する。
+
+   ```sh
+   ddev launch
+   ```
+
+### 検証結果と確認手順
+
+- **DBと再起動** — 稼働中の環境で `ddev drush status` によるDB接続とDrupalのブートストラップが成功し、`ddev psql` で PostgreSQL 16.11 と `pg_trgm` の有効化を確認した。永続化の確認は未実施。確認時は `ddev restart` の前後で `ddev drush status` と手順4の `SELECT` を実行する。
+- **Xdebug** — `ddev xdebug status` は `xdebug disabled`。ON/OFFの切り替え、VS Codeでのブレークポイント停止と変数表示は未確認。確認時は `ddev xdebug on` を実行し、VS Codeの PHP Debug で接続を待ち受けてブラウザからリクエストする。終了後は `ddev xdebug off` で戻す。
+- **別フォルダでの再現** — 停止中の再現用DDEVプロジェクトの登録、専用のPostgreSQLボリューム、Composerの依存パッケージとDrupalのローカル設定の生成を確認した。初期化・DB接続は確認済み、ブラウザ表示は実際に画面を見た場合のみ確認済み。
+- MochimonoのConfig Exportの復元、テスト用Userの発行、CRUD・認可の機能テストはアプリ実装段階で確認する。
 
 ## 7. Git管理・秘密情報
 
