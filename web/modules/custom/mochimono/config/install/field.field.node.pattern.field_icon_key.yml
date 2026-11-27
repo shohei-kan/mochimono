@@ -1,0 +1,20 @@
+langcode: ja
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_icon_key
+    - node.type.pattern
+id: node.pattern.field_icon_key
+field_name: field_icon_key
+entity_type: node
+bundle: pattern
+label: アイコン
+description: ''
+required: true
+translatable: false
+default_value:
+  -
+    value: other
+default_value_callback: ''
+settings: {  }
+field_type: string

@@ -1,0 +1,8 @@
+name: Mochimono
+type: module
+description: '子どもと持ち物パターンを管理するモジュール'
+core_version_requirement: '^11'
+dependencies:
+  - drupal:node
+  - drupal:options
+  - drupal:menu_ui
