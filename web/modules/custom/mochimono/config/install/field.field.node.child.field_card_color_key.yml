@@ -1,0 +1,22 @@
+langcode: ja
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_card_color_key
+    - node.type.child
+  module:
+    - options
+id: node.child.field_card_color_key
+field_name: field_card_color_key
+entity_type: node
+bundle: child
+label: 背景色
+description: ''
+required: true
+translatable: false
+default_value:
+  -
+    value: pink
+default_value_callback: ''
+settings: {  }
+field_type: list_string
