@@ -6,3 +6,4 @@ dependencies:
   - drupal:node
   - drupal:options
   - drupal:menu_ui
+  - drupal:path

@@ -1,0 +1,77 @@
+<?php
+
+/**
+ * @file
+ * Mochimonoのインストールと更新処理。
+ */
+
+use Drupal\Core\Entity\ContentEntityType;
+use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\mochimono\Entity\Item;
+
+/**
+ * 持ち物エンティティの保存テーブルを追加する。
+ */
+function mochimono_update_11101(): void {
+  // 複数の更新をまとめて実行しても将来のItem定義の変更が影響しないよう、
+  // M-05時点の定義をここに固定する.
+  $entity_type = new ContentEntityType([
+    'id' => 'mochimono_item',
+    'class' => Item::class,
+    'provider' => 'mochimono',
+    'label' => new TranslatableMarkup('持ち物'),
+    'base_table' => 'mochimono_item',
+    'entity_keys' => [
+      'id' => 'id',
+      'uuid' => 'uuid',
+      'label' => 'name',
+    ],
+  ]);
+
+  $fields['id'] = BaseFieldDefinition::create('integer')
+    ->setLabel(new TranslatableMarkup('ID'))
+    ->setReadOnly(TRUE)
+    ->setSetting('unsigned', TRUE);
+
+  $fields['uuid'] = BaseFieldDefinition::create('uuid')
+    ->setLabel(new TranslatableMarkup('UUID'))
+    ->setReadOnly(TRUE);
+
+  $fields['name'] = BaseFieldDefinition::create('string')
+    ->setLabel(new TranslatableMarkup('持ち物名'))
+    ->setSetting('max_length', 30)
+    ->setRequired(TRUE);
+
+  $fields['pattern'] = BaseFieldDefinition::create('entity_reference')
+    ->setLabel(new TranslatableMarkup('持ち物パターン'))
+    ->setSetting('target_type', 'node')
+    ->setSetting('handler', 'default:node')
+    ->setSetting('handler_settings', [
+      'target_bundles' => ['pattern' => 'pattern'],
+    ])
+    ->setRequired(TRUE);
+
+  $fields['is_checked'] = BaseFieldDefinition::create('boolean')
+    ->setLabel(new TranslatableMarkup('チェック済み'))
+    ->setDefaultValue(FALSE);
+
+  $fields['position'] = BaseFieldDefinition::create('integer')
+    ->setLabel(new TranslatableMarkup('表示順'))
+    ->setSetting('min', 0)
+    ->setDefaultValue(0);
+
+  $fields['icon_key'] = BaseFieldDefinition::create('string')
+    ->setLabel(new TranslatableMarkup('アイコン'))
+    ->setSetting('max_length', 40)
+    ->setDefaultValue('other');
+
+  $fields['created'] = BaseFieldDefinition::create('created')
+    ->setLabel(new TranslatableMarkup('作成日時'));
+
+  $fields['changed'] = BaseFieldDefinition::create('changed')
+    ->setLabel(new TranslatableMarkup('更新日時'));
+
+  \Drupal::entityDefinitionUpdateManager()
+    ->installFieldableEntityType($entity_type, $fields);
+}
