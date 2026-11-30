@@ -110,17 +110,21 @@ erDiagram
 | --- | --- | --- |
 | `id` | 連番のEntity ID | 識別子 |
 | `uuid` | UUID | Drupal Entityの外部識別子 |
-| `name` | 文字列、trim後1〜30文字 | 持ち物名 |
+| `name` | 必須文字列、設計上はtrim後1〜30文字 | 持ち物名。Entityの `label()` が返す値 |
 | `pattern` | Entity Reference → Pattern Node、必須 | 所属Pattern |
 | `is_checked` | boolean、`FALSE` | 準備の状態 |
-| `position` | integer、0以上 | 表示順。新規時に初期値を割り当てる |
+| `position` | integer、0以上、既定 `0` | 表示順 |
 | `icon_key` | 文字列、最大40文字、`other` | プリセットアイコン識別子。UI選択はP1 |
 | `created` | timestamp | 作成時刻 |
 | `changed` | timestamp | 更新時刻 |
 
 **重要**：Itemに`uid`フィールドを置かない。Ownerは参照先PatternとChildから解決する。`pattern`の参照先を任意に書き換えるUIはP0では提供しない。
 
-**一意性**：同一`pattern`内の`name`。別Patternは同名可。
+**一意性**：同一`pattern`内の`name`。別Patternは同名可。名前のtrimとスコープ内重複の拒否はItem CRUDで実装する。
+
+M-05では、ItemをPostgreSQLの `mochimono_item` テーブルに保存する。上表の9フィールドが列に対応し、`id` は主キー、`uuid` は一意キー、`pattern` には参照ID用インデックスがある。`label` は `name` を指すEntityキーで、値は `name` 列に入る。初期値はEntity生成時にField APIが適用する。初期の表示順を割り当てる処理はItem CRUD側に置く。DDEVのKernelテストで新規導入時と11101の適用時の列型・キー・インデックスおよび既定値を確認した。
+
+Entity Validation APIの `validate()` は、必須値、文字数、`position` の下限、参照先の存在とbundleを検証する。`save()` と `validate()` は別の処理で、保存するコードから明示的に検証を呼ぶ。PostgreSQLでは現行テーブルの `name` と `pattern` はNULL許容で、`position` の下限もEntityのバリデーションで扱う。Entity Referenceの定義だけではPostgreSQLの外部キーやSQLのCASCADEは作られない。所有者の一致と削除連鎖は後続段階で実装する。
 
 ## 4. 物理ストレージの想定
 
@@ -131,7 +135,7 @@ erDiagram
 | Pattern→Child参照 | `node__field_child`等、Drupal Field APIの生成テーブル |
 | Childプリセット | `node__field_avatar_key`、`node__field_card_color_key`等、Drupal Field APIの生成テーブル |
 | Patternアイコン | `node__field_icon_key`等、Drupal Field APIの生成テーブル |
-| Item | `mochimono_item`等、Entity定義・保存ハンドラーに従って生成されるテーブル |
+| Item | `mochimono_item`（Drupal CoreのSQL Content Entity Storageで生成） |
 | 前回選択Pattern | Drupal Core `user.data`サービスに対応する`users_data`等のUser dataストレージ（API経由で扱う） |
 
 正確な物理テーブル名やカラム、Indexは**構成インストール後のSchemaとDrupal Entity APIで検証**する。Content EntityのフィールドはDrupalのEntity定義に従って作り、手書きSQLテーブルを並走させない。

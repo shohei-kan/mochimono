@@ -115,7 +115,7 @@ mochimono/
 | DDEV | v1.25.6 |
 | PHP | 8.4 |
 | PostgreSQL | 16 |
-| Drupal | 11.4.13 |
+| Drupal | 11.4.14 |
 | Drush | 13.8.1.0 |
 
 DDEVの共有設定は `drupal11`、docroot は `web`、Webサーバーは `nginx-fpm`、データベースは `postgres:16`。Composerは `composer.lock` の依存バージョンを使う。
@@ -168,6 +168,30 @@ Docker DesktopとDDEVをインストール済みのMacで、Mochimonoのチェ�
 - **Xdebug** — `ddev xdebug status` は `xdebug disabled`。ON/OFFの切り替え、VS Codeでのブレークポイント停止と変数表示は未確認。確認時は `ddev xdebug on` を実行し、VS Codeの PHP Debug で接続を待ち受けてブラウザからリクエストする。終了後は `ddev xdebug off` で戻す。
 - **別フォルダでの再現** — 停止中の再現用DDEVプロジェクトの登録、専用のPostgreSQLボリューム、Composerの依存パッケージとDrupalのローカル設定の生成を確認した。初期化・DB接続は確認済み、ブラウザ表示は実際に画面を見た場合のみ確認済み。
 - MochimonoのConfig Exportの復元、テスト用Userの発行、CRUD・認可の機能テストはアプリ実装段階で確認する。
+
+### M-05の開発用依存関係とKernelテスト
+
+リポジトリのルートで以下を実行する。`ddev composer install` は
+`composer.lock` の開発用依存関係も導入する。Drupal Coreと
+`drupal/core-dev` は11.4.14、PHPUnitは11.5.58に固定されている。
+
+```sh
+ddev start
+ddev composer install
+ddev composer validate --no-check-publish
+ddev composer audit
+ddev exec vendor/bin/phpunit --version
+ddev exec mkdir -p /tmp/mochimono-phpunit-output
+ddev exec env SIMPLETEST_DB=pgsql://db:db@db/db \
+  BROWSERTEST_OUTPUT_DIRECTORY=/tmp/mochimono-phpunit-output \
+  vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+  web/modules/custom/mochimono/tests/src/Kernel/ItemStorageTest.php
+```
+
+- 新規サイトではDrupal初期化後に `ddev drush en mochimono -y` を実行する。Coreが `config/install/` のChild・Pattern設定と現在のItem定義からテーブルを作成する。ChildとPatternのフォーム設定に必要なCoreの `path` と、その依存先の `path_alias` はDrupalが自動導入する。
+- M-04のモジュール導入済みサイトでは、復元可能なバックアップを用意し、`ddev drush updatedb:status` で予定を確認してから `ddev drush updatedb` を実行する。未適用の11101はM-05時点の定義でItemテーブルを作成する。
+- モジュールが未導入でChild・Patternの同名設定がすでにActive Configurationにある場合は、導入前に設定内容と適用経路を確認する。`config/install/` の同名設定は初回導入時に衝突する。既存設定の変更はConfig ManagementやUpdate Hookで管理する。
+- 旧11101を適用済みの開発環境はキャッシュ再構築（`ddev drush cr`）で現行定義を反映する。`label` キーは既存の `name` を指すメタデータで、実行時の利用にDB移行は不要。旧11101の保存済み定義はキャッシュ再構築後も旧状態で、SQLストレージのActive Definitionもこれを使う。保存済み定義の `label` キーも揃えるには、後続の更新番号で保存済み定義のキーに `label => name` を追加し、`updateEntityType()` で記録する。
 
 ## 7. Git管理・秘密情報
 
