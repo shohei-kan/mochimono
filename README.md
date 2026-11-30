@@ -198,7 +198,9 @@ ddev exec env SIMPLETEST_DB=pgsql://db:db@db/db \
 
 `CI` はmain向けPRの作成・更新・再オープン、mainへのpush、手動実行で動く。DDEVでロックから依存を導入し、Composer validate・audit、独自モジュールのPHP構文とDrupal Coding Standards・DrupalPractice、PostgreSQL上の全Kernelテストを実行する。
 
-ローカルではCIガイドのコマンドをリポジトリルートから実行する。GitHubではPRの **Checks** または **Actions → CI** を開き、`quality-check` のログを確認する。GitHub-hosted Runnerでの初回実行はPR作成後に検証し、ステータスバッジはmain反映後に確認する。[CIガイド](docs/development/ci-guide.md)
+ローカルではCIガイドのコマンドをリポジトリルートから実行する。GitHubではPRの **Checks** または **Actions → CI** を開き、`quality-check` のログを確認する。 [CIガイド](docs/development/ci-guide.md)
+
+CI-01のマージ前検証では、GitHub-hosted Runnerでのクリーン起動と追加コミットによる再実行を確認した。意図的なPHP構文エラーはLintで、アサーション不一致はPHPUnitで検出した。検証用コードの削除後は全Stepが成功した（Kernelテスト3件・198アサーション）。main反映後のCI、手動実行、ブランチ保護、ステータスバッジの確認は未実施。[全4回の検証結果](docs/development/ci-guide.md#5-pr-42のマージ前検証と失敗の調査) · [復旧後の実行](https://github.com/shohei-kan/mochimono/actions/runs/46539863240)
 
 ## 7. Git管理・秘密情報
 

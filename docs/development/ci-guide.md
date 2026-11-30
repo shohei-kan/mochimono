@@ -78,12 +78,20 @@ ddev exec env \
 
 ワークフロー構文は、利用できる場合は `actionlint .github/workflows/ci.yml` で確認する。
 
-## 5. GitHub上での初回確認と失敗の調査
+## 5. PR #42のマージ前検証と失敗の調査
 
-1. ブランチをpushしてmain向けPRを作成する。PRの **Checks** またはリポジトリの **Actions → CI** から対象実行を開く。
-2. `quality-check` を開き、各Stepの結果と実行時間、PostgreSQL・PHPなどのバージョン、PHPUnitの3件・198アサーションを記録する。
-3. 追加コミットのpushで再実行を確認する。失敗を確認する場合はドラフトPRに限定し、一時的なPHP構文エラーを独自モジュールに加え、Lintが失敗することを確認する。修正コミットでエラーを除去した後、最新の実行が成功し、最終差分に失敗用のコードが残っていないことを確認する。
-4. レビュー後のmain反映でpush実行を確認する。続けて **Actions → CI → Run workflow** からmainを選び、手動実行を確認する。
+GitHub-hosted Runnerでクリーンな状態からDDEVを起動し、[PR #42](https://github.com/shohei-kan/mochimono/pull/42)の初回実行と、追加コミットごとの再実行を確認した。
+
+| コミット | 検証内容 | 結果 | Jobログの記録区間（約） | PHPUnitログ |
+| --- | --- | --- | --- | --- |
+| `32915eb` | 初回正常系 | [全Step成功](https://github.com/shohei-kan/mochimono/actions/runs/46535863260) | 1分32秒 | 3件・198アサーション、8.069秒 |
+| `f988b1e` | 意図的なPHP構文エラー | [PHP lintで失敗](https://github.com/shohei-kan/mochimono/actions/runs/46538544110) | 1分14秒 | 未実行 |
+| `2fbaf3b` | 意図的なアサーション不一致 | [PHPUnitで失敗](https://github.com/shohei-kan/mochimono/actions/runs/46539359755) | 1分41秒 | 4件・199アサーション・失敗1件、7.825秒 |
+| `a9aae3d` | 検証用コード削除後 | [全Step成功](https://github.com/shohei-kan/mochimono/actions/runs/46539863240) | 1分22秒 | 3件・198アサーション、4.793秒 |
+
+Jobログの記録区間は最初と最後のタイムスタンプの差を秒単位に丸めた値。PHPUnitの所要時間は各ログの `Time` 表示を記載した。`git diff --exit-code 32915eb a9aae3d` で両コミットのツリーに差分がないことを確認し、検証用コードが最終差分に残っていないことを確認した。
+
+GitHubではPRの **Checks** またはリポジトリの **Actions → CI** から対象実行を開き、`quality-check` で各Stepの結果を確認する。main反映後はpushによる実行を確認し、続けて **Actions → CI → Run workflow** からmainを選んで手動実行を確認する。
 
 失敗時は最初に失敗したStepを開き、メッセージと実行環境を確認する。同じコマンドをDDEVで再現し、構文エラー・規約違反・テスト回帰は原因を修正する。依存監査なら対象パッケージと該当バージョンを調べ、必要な更新を別途レビューする。ネットワークやRunnerの一時障害と判断できる場合は再実行し、理由をPRに記録する。
 
@@ -105,6 +113,7 @@ CIの成功を確認し、承認を得てから **Settings → Branches** でmai
 ## 8. 検証状況と今後の拡張
 
 - **実装済み** — 単一JobのワークフローとDDEVでの再現手順。
-- **ローカル検証済み** — DDEVで品質検証、YAML構文とactionlint。GitHub-hosted Runnerでのクリーン起動と実行時間は初回PRで測定する。
-- **未実施** — PR・push・手動実行の結果確認、GitHub上での失敗再現、必須チェックの登録、公開範囲の変更。実サイトの更新ランナーとバックアップ復元はM-05の残検証。
+- **ローカル検証済み** — DDEVで品質検証、YAML構文とactionlint。
+- **GitHub Actionsで検証済み** — PR #42でクリーン起動、追加コミットによる再実行、PHP lintとPHPUnitの失敗検出、復旧後の全Step成功を確認。
+- **未実施** — main反映後のpushによるCI、手動実行、ブランチ保護と必須チェックの登録、公開範囲の変更。実サイトの更新ランナーとバックアップ復元はM-05の残検証。
 - **今後** — M-06以降のKernel回帰テストは既存Stepで実行する。Functional Testの追加やJob分割は、対象機能と実行時間を確認した上で別途レビューする。
