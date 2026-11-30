@@ -1,6 +1,6 @@
 # コードレビュー手順 — Mochimono Drupal版
 
-**状態：レビュールール作成／実コードのレビュー・テストは未実施（2026-11-20）**。
+**状態：M-05までのレビュー・ローカル検証を実施済み**。
 
 関連：[Codexルール](../../AGENTS.md) / [実装計画](implementation-plan.md) / [要件](../requirements/requirements.md) / [画面設計](../design/screens/screen-design.md) / [アーキテクチャ](../design/architecture.md) / [DB](../design/database/er-diagram.md)
 
@@ -79,6 +79,11 @@ Codexが書いたPHP/Drupalコードを、**開発者が仕様・変数・実行
 - [ ] 追加したテストが仕様を検証している（正常系・異常系・他User）。
 - [ ] テストを実際に実行し、コマンド・成功数・失敗内容を記載している。
 - [ ] PHPUnit/Drupal Browser/Kernel等の利用環境と、未実行理由が明確。
+- [ ] PRの最新コミットでCI結果を確認し、変更に対応するPHPUnit回帰テストを検証した。
+- [ ] CIとローカルが共有DDEV設定・Composerロック・同じ検証コマンドを使用する。
+- [ ] CIが検証の非ゼロ終了コードを失敗として扱う。
+- [ ] 外部Actionが公式のリリースコミットSHAで固定され、内部取得物の参照元も確認した。
+- [ ] GitHub Actionsの権限が必要最小限で、後続StepにGit認証情報を残さない。
 - [ ] 再現手順と依存関係が`.ddev/config.yaml`・`composer.lock`・READMEと一致し、独立したComposeを前提にしない。
 - [ ] `.env`実値、DBダンプ、秘密鍵、認証Cookie、実在する子どもの氏名を含まない。
 

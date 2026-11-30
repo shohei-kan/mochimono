@@ -1,6 +1,6 @@
 # Mochimono Drupal版 実装計画（Codex + 人間レビュー）
 
-**状態：計画確定／実装未着手・テスト未実施（2026-11-20）**。
+**状態：M-05マージ済み／CI-01実装済み・GitHub Actions上の実行は未確認**。
 
 関連：[要件](../requirements/requirements.md) / [画面](../design/screens/screen-design.md) / [構成](../design/architecture.md) / [DB](../design/database/er-diagram.md) / [レビュー](code-review.md) / [Codexルール](../../AGENTS.md)
 
@@ -58,6 +58,7 @@
 - [x] Composerの開発用依存関係として `drupal/core-dev` を固定し、PHPUnitのKernelテストを追加した。実行手順は[README](../../README.md#m-05の開発用依存関係とkernelテスト)を参照。
 - [x] M-05の新規モジュール導入と、M-04相当の設定・データから11101を呼ぶ経路をDDEVのPostgreSQLでKernel検証した（3件・198 assertions）。新規導入経路では `path` と `path_alias` の自動導入、更新経路では既存Child・Patternの保持を確認した。
 - 実サイトでの更新ランナー経由の確認とバックアップ復元テストは未実施。実サイトの更新前にバックアップを用意し、適用予定の更新と既存データを確認する。M-06で所有権、M-10で名前trim・重複防止とItem CRUD、M-15でAjaxチェックを検証する。
+- **CI-01（M-05 → CI-01 → M-06）**：既存DDEV設定で品質検証を自動化するワークフローを実装し、同じ検証をローカルで実行済み。GitHub Actionsでの初回確認はPR作成後に行う。以降の機能でも品質検証基盤として使う。[CIガイド](ci-guide.md)
 - [ ] 所有者判定の共通サービスと、Child/Pattern/Itemのview/update/delete/createアクセスを実装。
 - [ ] Itemに`uid`を追加しない。Pattern.uidとChild.uid一致を検証する。
 - [ ] 名前trim・長さ・スコープ一意性と、Owner/参照先変更の禁止を実装・テスト。

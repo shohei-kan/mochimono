@@ -4,7 +4,7 @@
 
 > **状態：設計確定／MacでDrupal開発環境を構築済み**
 >
-> Mochimonoのアプリ機能は設計段階です。開発環境の確認結果は「ローカル起動」を参照してください。
+> Child・Patternの構成とItemの保存基盤を実装済みです。開発環境の確認結果は「ローカル起動」を参照してください。
 
 ## 1. 目的
 
@@ -64,6 +64,7 @@
 | DDEV採用・開発環境の決定 | [ADR 0002](docs/decisions/0002-ddev-local-development.md) |
 | アバターを4羽のシマエナガに統一した変更 | [ADR 0003](docs/decisions/0003-shimaenaga-avatar-brand-refresh.md) |
 | 実装順・各段階の完了条件 | [implementation-plan.md](docs/development/implementation-plan.md) |
+| CIの再現・運用手順 | [ci-guide.md](docs/development/ci-guide.md) |
 | 人間が行うレビュー観点 | [code-review.md](docs/development/code-review.md) |
 | Codexの作業上の約束 | [AGENTS.md](AGENTS.md) |
 | ブランドロゴ・ファビコン・子ども用4アイコン原本 | [assets/brand/README.md](assets/brand/README.md) |
@@ -192,6 +193,12 @@ ddev exec env SIMPLETEST_DB=pgsql://db:db@db/db \
 - M-04のモジュール導入済みサイトでは、復元可能なバックアップを用意し、`ddev drush updatedb:status` で予定を確認してから `ddev drush updatedb` を実行する。未適用の11101はM-05時点の定義でItemテーブルを作成する。
 - モジュールが未導入でChild・Patternの同名設定がすでにActive Configurationにある場合は、導入前に設定内容と適用経路を確認する。`config/install/` の同名設定は初回導入時に衝突する。既存設定の変更はConfig ManagementやUpdate Hookで管理する。
 - 旧11101を適用済みの開発環境はキャッシュ再構築（`ddev drush cr`）で現行定義を反映する。`label` キーは既存の `name` を指すメタデータで、実行時の利用にDB移行は不要。旧11101の保存済み定義はキャッシュ再構築後も旧状態で、SQLストレージのActive Definitionもこれを使う。保存済み定義の `label` キーも揃えるには、後続の更新番号で保存済み定義のキーに `label => name` を追加し、`updateEntityType()` で記録する。
+
+### GitHub Actionsでの品質検証
+
+`CI` はmain向けPRの作成・更新・再オープン、mainへのpush、手動実行で動く。DDEVでロックから依存を導入し、Composer validate・audit、独自モジュールのPHP構文とDrupal Coding Standards・DrupalPractice、PostgreSQL上の全Kernelテストを実行する。
+
+ローカルではCIガイドのコマンドをリポジトリルートから実行する。GitHubではPRの **Checks** または **Actions → CI** を開き、`quality-check` のログを確認する。GitHub-hosted Runnerでの初回実行はPR作成後に検証し、ステータスバッジはmain反映後に確認する。[CIガイド](docs/development/ci-guide.md)
 
 ## 7. Git管理・秘密情報
 

@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Mochimonoのインストールと更新処理。
+ * Mochimonoのインストールと更新処理.
  */
 
 use Drupal\Core\Entity\ContentEntityType;
@@ -11,7 +11,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\mochimono\Entity\Item;
 
 /**
- * 持ち物エンティティの保存テーブルを追加する。
+ * 持ち物エンティティの保存テーブルを追加する.
  */
 function mochimono_update_11101(): void {
   // 複数の更新をまとめて実行しても将来のItem定義の変更が影響しないよう、
