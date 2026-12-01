@@ -65,6 +65,7 @@
 | アバターを4羽のシマエナガに統一した変更 | [ADR 0003](docs/decisions/0003-shimaenaga-avatar-brand-refresh.md) |
 | 実装順・各段階の完了条件 | [implementation-plan.md](docs/development/implementation-plan.md) |
 | CIの再現・運用手順 | [ci-guide.md](docs/development/ci-guide.md) |
+| 公開前監査の概要 | [public-release-summary.md](docs/development/public-release-summary.md) |
 | 人間が行うレビュー観点 | [code-review.md](docs/development/code-review.md) |
 | Codexの作業上の約束 | [AGENTS.md](AGENTS.md) |
 | ブランドロゴ・ファビコン・子ども用4アイコン原本 | [assets/brand/README.md](assets/brand/README.md) |
@@ -223,12 +224,20 @@ git diff --cached
 
 ## 8. GitHub公開前のチェック
 
-- [ ] ライセンス／README／セットアップ／動作画像（必要なら架空データ）を整える。
+- [x] 独自コード等のGPL-2.0-or-laterと画像素材の利用条件を明記した。
+- [x] 管理者の制作経緯の申告と公式規約を照合し、画像素材を含むライセンス監査を完了した。
+- [ ] README／セットアップ／動作画像（必要なら架空データ）を整える。
 - [ ] `.env`、秘密鍵、DBダンプ、ローカル設定、実名・個人情報がGit履歴にも含まれない。
 - [ ] Anonymous・他Userの直接URL／フォーム／Ajax／Entity Referenceからデータが漏れない。
 - [ ] 依存パッケージの既知の脆弱性を確認し、Drupalの必要な更新を適用する。
 - [ ] DDEV起動、Drupalインストール、設定反映、テストをREADMEどおりに再現できる。
 - [ ] 実装状況とテスト結果を正直に書く。**「設計済み」を「動作済み」と混同しない**。
+
+## ライセンス
+
+Mochimono独自のソースコード、Drupal Config、テスト、CIワークフロー、開発設定、Markdownの設計・開発文書は、GNU General Public License version 2 またはそれ以降（`GPL-2.0-or-later`）で提供します。ルートにはGNU GPL version 2の正式な英文を収録しています。第三者の依存関係や素材には、それぞれのライセンスと著作権表示が適用されます。 [GPL version 2の全文](LICENSE)
+
+ロゴ、ファビコン、アバターなどのブランド画像と、画面設計用のワイヤーフレームPNGは、ChatGPTで生成した画像またはその加工物です。これらの画像には、画像素材の利用条件が適用されます。 [画像素材の利用条件](assets/brand/LICENSE.md) · [ワイヤーフレームの適用範囲](docs/design/screens/wireframes/README.md#画像素材の利用条件)
 
 ## 9. 参考（公式）
 

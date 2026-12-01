@@ -28,3 +28,9 @@
 - このフォルダは**画面設計レビュー用の画像**であり、Drupalテーマの稼働用アセットは別途`web/themes/custom/mochimono_theme/`へ配置します。
 
 画像はユーザーが承認したPNG原本を変更せずにGitHubへ登録しています。
+
+## 画像素材の利用条件
+
+このディレクトリの `p0-eight-screens.png` と `scr002-variable-grid.png` には画像素材の利用条件が適用されます。このREADMEおよびMochimono独自のMarkdown設計文書は `GPL-2.0-or-later` です。 [画像素材の利用条件](../../../../assets/brand/LICENSE.md) · [GPL version 2の全文](../../../../LICENSE)
+
+PNGはGitHubでの閲覧・Fork、Clone、ローカルでの実行・検証、学習、Mochimonoの開発・採用選考におけるレビューに利用できます。画像素材の利用条件と適用範囲は公開前監査で確認しました。 [公開前監査の概要](../../../development/public-release-summary.md)
