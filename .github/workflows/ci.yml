@@ -1,0 +1,80 @@
+name: CI
+
+'on':
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup DDEV
+        uses: ddev/github-action-setup-ddev@fdf2f5c97943bae638f31df6df86f1defa6210c0 # v1.12.1
+        with:
+          version: '1.25.6'
+          autostart: 'true'
+          # DDEV v1.25.6の公式インストーラーをコミットSHAで固定する。
+          installScriptUrl: https://raw.githubusercontent.com/ddev/ddev/c0dcf7b80def8e3fe11d6643029e6422ecbe700d/scripts/install_ddev.sh
+
+      - name: Composer install
+        run: ddev composer install --no-interaction --prefer-dist
+
+      - name: Composer validate
+        run: ddev composer validate --no-check-publish
+
+      - name: Composer audit
+        run: ddev composer audit
+
+      - name: PHP lint
+        run: |
+          ddev exec --raw -- find web/modules/custom/mochimono -type f \
+            \( -name '*.php' -o -name '*.install' -o -name '*.module' -o -name '*.inc' \
+              -o -name '*.profile' -o -name '*.theme' -o -name '*.engine' -o -name '*.test' \) \
+            -exec bash -ec 'for file do php -l "$file"; done' bash {} +
+
+      - name: Drupal Coding Standards
+        run: |
+          ddev exec vendor/bin/phpcs --standard=Drupal,DrupalPractice -s \
+            --extensions=php,install,module,inc,profile,theme,engine,test \
+            web/modules/custom/mochimono
+
+      - name: Prepare PostgreSQL and log versions
+        run: |
+          ddev version
+          ddev exec php --version
+          ddev composer --version
+          ddev psql -d db -v ON_ERROR_STOP=1 -c 'SHOW server_version;'
+          ddev psql -d db -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
+          ddev psql -d db -v ON_ERROR_STOP=1 -c "SELECT extname FROM pg_extension WHERE extname = 'pg_trgm';"
+          ddev exec vendor/bin/phpunit --version
+
+      - name: PHPUnit Kernel tests
+        run: |
+          ddev exec mkdir -p /tmp/mochimono-phpunit-output
+          ddev exec env \
+            SIMPLETEST_DB=pgsql://db:db@db/db \
+            BROWSERTEST_OUTPUT_DIRECTORY=/tmp/mochimono-phpunit-output \
+            vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+            --display-all-issues --fail-on-all-issues --fail-on-empty-test-suite \
+            web/modules/custom/mochimono/tests/src/Kernel
