@@ -310,13 +310,14 @@ flowchart TD
 | 意図的なPHP構文エラーの検出 | 確認済み |
 | 意図的なテスト失敗の検出 | 確認済み |
 | PUB-01のPRに対するCI | 成功 |
-| 最新のmainに対するCI | `7fe16ec` で `quality-check` と全ステップ成功 |
+| mainのCI（2026年12月3日確認、`5b7e3ab`、Run `46960169354`） | `quality-check` と全12ステップが成功。PHPUnit 3テスト・198アサーション、Composer auditの脆弱性報告0件 |
 
 意図的に失敗するコードを用いて、CIが正常系だけでなく異常系を検出できることも確認しています。検証用コードは削除済みです。
 
 - [CI運用ガイド・ローカル再現手順](docs/development/ci-guide.md)
 - [PUB-01のCI実行結果](https://github.com/shohei-kan/mochimono/actions/runs/46584882279)
-- [mainのCI実行結果（2026年12月1日）](https://github.com/shohei-kan/mochimono/actions/runs/46592811682)
+- [mainのCI実行結果（2026年12月1日、`7fe16ec`）](https://github.com/shohei-kan/mochimono/actions/runs/46592811682)
+- [mainのCI実行結果（2026年12月3日確認、`5b7e3ab`）](https://github.com/shohei-kan/mochimono/actions/runs/46960169354)
 
 ### 公開前セキュリティ監査
 
