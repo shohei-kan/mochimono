@@ -39,7 +39,7 @@ DDEV自体とDocker実行環境の導入が必要であり、設定バージョ�
 
 ## M-01との関係
 
-[READMEのGit管理ポリシー](../../README.md#7-git管理秘密情報)とルートの .gitignore を参照。DDEV共有設定自体はM-03で追加し、秘密を含まない .ddev/config.yaml を追跡する。
+[ローカル開発ガイドのGit管理ポリシー](../development/local-development.md#git管理秘密情報)とルートの .gitignore を参照。DDEV共有設定自体はM-03で追加し、秘密を含まない .ddev/config.yaml を追跡する。
 
 ## 参考（公式）
 
