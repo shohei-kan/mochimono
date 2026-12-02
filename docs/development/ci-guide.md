@@ -115,5 +115,6 @@ CIの成功を確認し、承認を得てから **Settings → Branches** でmai
 - **実装済み** — 単一JobのワークフローとDDEVでの再現手順。
 - **ローカル検証済み** — DDEVで品質検証、YAML構文とactionlint。
 - **GitHub Actionsで検証済み** — PR #42でクリーン起動、追加コミットによる再実行、PHP lintとPHPUnitの失敗検出、復旧後の全Step成功を確認。
-- **未実施** — main反映後のpushによるCI、手動実行、ブランチ保護と必須チェックの登録、公開範囲の変更。実サイトの更新ランナーとバックアップ復元はM-05の残検証。
+- **mainでの検証済み** — 2026年12月1日の手動実行と、コミット `7fe16ec` のmainへのpushによるCIで `quality-check` と全ステップが成功した。 [手動実行](https://github.com/shohei-kan/mochimono/actions/runs/46577775729) · [mainへのpush](https://github.com/shohei-kan/mochimono/actions/runs/46592811682)
+- **未実施** — ブランチ保護と必須チェックの登録、公開範囲の変更。実サイトの更新ランナーとバックアップ復元はM-05の残検証。
 - **今後** — M-06以降のKernel回帰テストは既存Stepで実行する。Functional Testの追加やJob分割は、対象機能と実行時間を確認した上で別途レビューする。

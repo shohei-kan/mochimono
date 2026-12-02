@@ -1,246 +1,505 @@
-# Mochimono 🎒 — もちものチェック（Drupal版）
+# Mochimono 🎒 — もちものチェック
 
-![Mochimono 横長ロゴ（シマエナガとチェックリスト）](assets/brand/logo-horizontal.png)
+![Mochimono](assets/brand/logo-horizontal.png)
 
-> **状態：設計確定／MacでDrupal開発環境を構築済み**
+**じぶんで じゅんび。じぶんで チェック。**
+
+子どもが自分で持ち物を確認し、準備できるようにするための、Drupalベースのチェックリストアプリケーションです。
+
+[CIの実行結果](https://github.com/shohei-kan/mochimono/actions/workflows/ci.yml)
+
+<!-- 公開後に表示を確認するCIバッジ
+[![CI](https://github.com/shohei-kan/mochimono/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shohei-kan/mochimono/actions/workflows/ci.yml)
+-->
+
+`Drupal 11` `PHP 8.4` `PostgreSQL 16` `DDEV` `PHPUnit`
+
+> **開発中 — データ保存基盤・CI実装済み**
 >
-> Child・Patternの構成とItemの保存基盤を実装済みです。開発環境の確認結果は「ローカル起動」を参照してください。
+> 要件定義・画面設計を完了し、Drupal開発環境、Child・PatternのNode定義、Item Content Entity、自動テスト基盤を実装しています。
+> チェック画面や家族間のアクセス制御などは、今後の実装対象です。
 
-## 1. 目的
+## 1. 開発背景
 
-学校・学童・長期休みなどの「もちもの」を、子どもが自分で確認できる、スマートフォン中心のシンプルなチェックリスト。
+学校や学童、長期休みなど、子どもの持ち物は利用シーンによって異なります。
 
-- 家族は**1つのDrupal User**でログインし、そのアカウントに子ども（Child）プロフィールを複数持つ。
-- 子どもをカードで選び、学校・学童などのPatternをタブで切り替える。
-- Itemの行全体をタップしてチェックし、保存済み件数と完了表示を確認する。
-- 追加・編集・削除・ログアウトは「おうちの人の せってい」にまとめ、チェック画面をシンプルに保つ。
+こうした持ち物を子ども自身が確認し、自分で準備できる仕組みを作りたいと考え、Mochimonoの開発を始めました。
 
-**開発の目的**はDrupal / PHPの実務に近い設計・実装・レビューを学ぶこと。Codexに小さな単位で実装を依頼し、開発者がコードとデータの流れ・権限制御をレビューする。
+子どもが直感的に操作できるシンプルなチェック画面と、保護者が持ち物を管理する画面を分けることで、子どもの自立を支援するアプリを目指しています。
 
-## 2. 技術とスコープ
+## 2. アプリケーション概要
 
-| 項目 | 採用方針 |
+### 主な機能（設計仕様）
+
+- 子どもごとのプロフィール管理
+- 学校・学童などの利用シーン別の持ち物管理
+- タップ操作による持ち物チェック
+- 準備状況の進捗・完了表示
+- 保護者向けの持ち物管理画面
+- 家族アカウント単位のデータ分離
+
+### 画面設計
+
+![Mochimono P0画面設計](docs/design/screens/wireframes/p0-eight-screens.png)
+
+※上記は設計段階のワイヤーフレームです。実際に稼働しているアプリケーションのスクリーンショットではありません。表示内容には架空のデータを使用しています。
+
+### レスポンシブデザイン
+
+スマートフォンを中心に、タブレットでも子どもの人数と画面幅に応じてカードの配置が変化する設計としています。
+
+![子ども選択画面の可変グリッド設計](docs/design/screens/wireframes/scr002-variable-grid.png)
+
+子どものアバターには、ブランドマスコットと統一した4種類のシマエナガを採用しています。
+
+画面仕様の詳細は[画面設計書](docs/design/screens/screen-design.md)および[共通UI設計](docs/design/screens/ui/p0-ui-design-system.md)を参照してください。
+
+## 3. 開発方針
+
+### 利用者目線のUI・UX設計
+
+主な利用者である子どもが、直感的に操作できることを重視しています。
+
+ひらがなを中心とした画面表記、視認性を考慮した配色、タップしやすい操作領域を設計し、日常的に使い続けられるシンプルなUIを目指しています。
+
+### 設計を重視した開発
+
+実装に先立ち、要件定義、画面設計、アーキテクチャ設計、データベース設計を行っています。
+
+機能の優先順位や責務、データの参照関係を明確にし、設計上の重要な判断はADR（Architecture Decision Record）として記録しています。
+
+### Drupal・PHPの技術習得
+
+これまでPython・Djangoを中心にWebアプリケーションを開発してきましたが、新たな技術領域を学ぶため、本プロジェクトではDrupal・PHPを採用しました。
+
+Drupalの標準機能と独自実装を適切に使い分けながら、特定の言語やフレームワークに依存しないWebアプリケーション設計・開発の理解を深めることも目的としています。
+
+## 4. 現在の開発状況
+
+| 項目 | 状態 |
 | --- | --- |
-| CMS / サーバー | Drupal 11 / PHP 8.4 |
-| HTML | Twig / Drupal Form API / Drupal Ajax API |
-| データベース | PostgreSQL 16以上（`pg_trgm`有効化） |
-| ローカル開発環境 | **DDEV**（Dockerを内部利用、`drupal11` / `web` / Nginx + PHP-FPM / PostgreSQL 16） |
-| 開発CLI | Composer / Drush / Xdebug（DDEV経由） |
-| テスト | PHPUnitを用いたDrupal Kernel / Functional等のテスト、必要に応じたブラウザ確認 |
-| データモデル | Child・Pattern = Node bundle / Item = 独自Content Entity |
-| 認証 | Drupal Core User / Session。管理者がテスト用Userを発行 |
-| フロントエンド | DrupalテーマとTwigが中心。React・独立したREST APIは**採用しない** |
-| 公開 | まず**再現可能で公開可能なGitHubコード**。公開デモ・AWS配備は必須でない |
+| 要件定義・画面設計・DB設計 | 策定済み |
+| ブランドデザイン・ワイヤーフレーム | 作成済み |
+| DDEV・Drupal開発環境 | 構築・検証済み |
+| カスタムモジュールの基盤 | 実装済み |
+| Child・Pattern Node bundle | 実装済み |
+| Item Content Entity | 実装・Kernelテスト済み |
+| GitHub ActionsによるCI | 実装・検証済み |
+| 公開前セキュリティ監査 | 初回監査実施済み |
+| 家族間のアクセス制御 | 実装予定 |
+| Child・Pattern・Itemの管理機能 | 実装予定 |
+| 子ども選択・Pattern切り替え | 実装予定 |
+| Ajaxによるチェック保存 | 実装予定 |
+| 進捗・完了表示 | 実装予定 |
+| カスタムテーマ・レスポンシブUI | 設計済み・実装予定 |
 
-**P0（必須）**：ログイン／ログアウト、Child・Pattern・ItemのCRUD、子ども選択、Pattern切り替え・前回Pattern記憶、チェックのAjax保存、進捗、完了表示、削除確認、権限分離、DDEV開発環境、テスト・文書。
+現在はM-05（Item保存基盤）およびCI-01（品質検証基盤）までの実装を完了しています。
 
-**P1（余裕があれば）**：対象Patternの手動一括リセットと確認画面、プリセットアイコン選択UI、装飾・演出。  
-**P2（さらに余裕があれば）**：別ChildへのPatternコピー、Itemの手動並べ替え。
+### 開発ロードマップ
 
-## 3. 代表的な利用フロー
+| 段階 | 内容 | 状態 |
+| --- | --- | --- |
+| Phase 0 | 要件定義・設計・リポジトリ整備 | 基盤整備済み |
+| Phase 1 | DDEV・Drupal環境構築 | 構築済み・一部検証継続 |
+| Phase 2 | Entity・データ保存・認可基盤 | 実装中 |
+| Phase 3 | 管理機能・CRUD | 未着手 |
+| Phase 4 | 子ども選択・画面遷移 | 未着手 |
+| Phase 5 | Ajaxチェック・進捗 | 未着手 |
+| Phase 6 | UI・アクセシビリティ・結合テスト | 未着手 |
+| Phase 7 | 再現性確認・公開準備 | 一部先行実施 |
 
-1. 管理者が作成したDrupal Userでログインする。
-2. 「だれの もちもの？」で子どもを選ぶ。
-3. 前回使ったPatternがあれば表示し、なければ最初に登録したPatternを開く。
-4. 行全体をタップし、Ajax保存が成功したらチェックと進捗を更新する。
-5. 全件チェック済み（Itemが1件以上）のとき、同じ画面に「ぜんぶ できた！」を表示する。
-6. データの変更・ログアウトは「おうちの人の せってい」から行う。
+P0の必須機能を優先し、手動リセットやPatternコピーなどの追加機能は後続段階で対応します。
 
-> P0確定ワイヤーの**実装可能な文字仕様**は[共通UI設計](docs/design/screens/ui/p0-ui-design-system.md)と[8画面実装仕様](docs/design/screens/ui/p0-screen-implementation-spec.md)を参照。生成画像の誤記やP0対象外機能をそのまま実装しないでください。[参考画像2枚はこちら](docs/design/screens/wireframes/README.md)。
+詳細：[実装計画](docs/development/implementation-plan.md)
 
-## 4. ドキュメント（情報の正本）
+## 5. 技術スタック
 
-| 内容 | 正本 |
+| 分類 | 技術 |
 | --- | --- |
-| 機能・非機能要件、P0/P1/P2 | [requirements.md](docs/requirements/requirements.md) |
-| 画面・Q1〜Q16・戻り先 | [screen-design.md](docs/design/screens/screen-design.md) |
-| UI配色・カラートークン・コントラスト | [color-tokens.md](docs/design/screens/ui/color-tokens.md) |
-| P0確定ワイヤー・共通UI部品 | [p0-ui-design-system.md](docs/design/screens/ui/p0-ui-design-system.md) |
-| P0全8画面・SCR-002可変グリッドの参考画像 | [wireframes/README.md](docs/design/screens/wireframes/README.md) |
-| P0全8画面のCodex向け実装仕様 | [p0-screen-implementation-spec.md](docs/design/screens/ui/p0-screen-implementation-spec.md) |
-| Drupal構成・責務・セキュリティ | [architecture.md](docs/design/architecture.md) |
-| Entity関連・DB・制約 | [er-diagram.md](docs/design/database/er-diagram.md) |
-| Drupalを選んだ理由 | [ADR 0001](docs/decisions/0001-drupal-data-model.md) |
-| DDEV採用・開発環境の決定 | [ADR 0002](docs/decisions/0002-ddev-local-development.md) |
-| アバターを4羽のシマエナガに統一した変更 | [ADR 0003](docs/decisions/0003-shimaenaga-avatar-brand-refresh.md) |
-| 実装順・各段階の完了条件 | [implementation-plan.md](docs/development/implementation-plan.md) |
-| CIの再現・運用手順 | [ci-guide.md](docs/development/ci-guide.md) |
-| 公開前監査の概要 | [public-release-summary.md](docs/development/public-release-summary.md) |
-| 人間が行うレビュー観点 | [code-review.md](docs/development/code-review.md) |
-| Codexの作業上の約束 | [AGENTS.md](AGENTS.md) |
-| ブランドロゴ・ファビコン・子ども用4アイコン原本 | [assets/brand/README.md](assets/brand/README.md) |
+| CMS・フレームワーク | Drupal 11 |
+| バックエンド | PHP 8.4 |
+| テンプレート | Twig |
+| フォーム・画面更新 | Drupal Form API / Ajax API |
+| データベース | PostgreSQL 16 / pg_trgm |
+| Webサーバー | Nginx / PHP-FPM |
+| 開発環境 | DDEV / Docker |
+| パッケージ管理 | Composer |
+| Drupal CLI | Drush |
+| デバッグ環境 | Xdebug |
+| 自動テスト | PHPUnit / Drupal Kernel Test |
+| 静的な品質検査 | PHP Lint / PHP_CodeSniffer / Drupal Coding Standards |
+| CI | GitHub Actions |
+| バージョン管理 | Git / GitHub |
+| 開発支援 | ChatGPT / Codex |
 
-- **仕様本文はdocsを正本**とし、Issueに全文複製しない。変更理由はPRとADRへ記録する。
-- 画面の細部はscreen-design.md、データの正規化・参照はer-diagram.mdに記載する。
-- `FR-001`、`NFR-001`形式、ADRは4桁連番。通常ファイル名は英小文字kebab-case。
-- Issue・PRの進め方は、本リポジトリの[実装計画](docs/development/implementation-plan.md)と[コードレビューガイド](docs/development/code-review.md)を基準とする。
+Twig、Form API、Ajax APIを用いたアプリケーション画面は設計段階です。
 
-## 5. 想定ディレクトリ
+### 技術選定の理由
+
+| 設計判断 | 採用理由 |
+| --- | --- |
+| Drupal中心の構成 | 標準の認証・Entity・フォーム・設定管理を活用する |
+| Nodeと独自Content Entityの併用 | Drupal標準機能の再利用と、独自データモデルの実装を両立する |
+| React・独立REST APIを採用しない | 開発範囲を限定し、Drupalの仕組みを中心に学習する |
+| PostgreSQL | Drupalの対応するRDBMSを利用し、開発・テスト環境を統一する |
+| DDEV | Drupal向け開発環境の構築・共有・再現を容易にする |
+| PHPUnit・CI | 機能追加に先立って自動検証の基盤を構築する |
+
+代替案と採用理由はADRに記録しています。
+
+- [ADR 0001：Drupal中心の構成とNode／独自Entityの併用](docs/decisions/0001-drupal-data-model.md)
+- [ADR 0002：ローカル開発環境をDDEVに統一](docs/decisions/0002-ddev-local-development.md)
+
+## 6. システム構成
+
+以下はP0完成時の論理アーキテクチャです。現在の実装済み範囲とは区別しています。
+
+```mermaid
+flowchart LR
+    U["スマートフォン・PC"] --> W["Drupal 11 / PHP 8.4"]
+    W --> A["Core User / Session"]
+    W --> M["独自mochimonoモジュール"]
+    W --> T["Twig / Form API / Ajax"]
+    M --> E["Entity API"]
+    A --> E
+    E --> DB[("PostgreSQL 16")]
+    C["Composer / Drush / Config"] -.-> W
+```
+
+Drupal標準の認証・フォーム・Entity APIを活用し、アプリケーション固有の所有権判定や業務処理は独自モジュールで実装する方針です。
+
+DDEVが開発環境のコンテナを管理し、共有設定とComposerのロックファイルをGitで管理することで、開発環境とCIの再現性を確保します。
+
+詳細：[アーキテクチャ設計](docs/design/architecture.md)
+
+## 7. データモデル
+
+Drupal標準のUser・Nodeと、独自Content Entityを組み合わせた構成を採用しています。
+
+```mermaid
+erDiagram
+    USER ||--o{ CHILD : owns
+    USER ||--o{ PATTERN : owns
+    CHILD ||--o{ PATTERN : field_child
+    PATTERN ||--o{ ITEM : pattern
+
+    USER {
+        int uid PK
+        string name
+    }
+
+    CHILD {
+        int nid PK
+        int uid FK
+        string title
+        string field_avatar_key
+        string field_card_color_key
+    }
+
+    PATTERN {
+        int nid PK
+        int uid FK
+        int field_child FK
+        string title
+        string field_icon_key
+    }
+
+    ITEM {
+        int id PK
+        uuid uuid UK
+        int pattern FK
+        string name
+        boolean is_checked
+        int position
+        string icon_key
+        datetime created
+        datetime changed
+    }
+```
+
+※主要フィールドに絞った論理ER図です。ChildとPatternはDrupal Nodeのストレージを共有するため、この図は物理テーブル構成そのものではありません。
+
+### Entityの責務
+
+| Entity | 実装方式 | 責務 |
+| --- | --- | --- |
+| User | Drupal Core User | 家族アカウント・認証 |
+| Child | Node bundle | 子どものプロフィール |
+| Pattern | Node bundle | 学校・学童などの持ち物パターン |
+| Item | 独自Content Entity | 持ち物名・チェック状態・表示順 |
+
+### 所有権の設計
+
+Itemには独立した所有者IDを持たせず、親Entityの参照関係から所有者を解決する設計としています。
+
+```text
+Item.pattern
+    ↓
+Pattern.field_child
+    ↓
+Child.uid
+    ↓
+Drupal User
+```
+
+Pattern.uidとChild.uidが一致し、現在ログインしているUserと同じであることを認可条件とします。
+
+これにより、所有者情報の二重管理と参照関係の不整合を避けることを目指しています。
+
+所有権判定・アクセス制御の実装とテストは後続工程です。
+
+### Item保存基盤
+
+独自Content Entityであるmochimono_itemを実装し、DrupalのEntity APIとSQLストレージを利用してPostgreSQLに保存します。
+
+- Entity ID・UUID
+- PatternへのEntity Reference
+- 持ち物名
+- チェック状態
+- 表示順
+- アイコンキー
+- 作成・更新日時
+
+新規モジュール導入と既存設定からの更新経路について、Kernelテストによるスキーマ・既定値・既存データ保持の検証を行っています。
+
+Entity Referenceの定義だけではSQLの外部キーやCASCADE削除は保証されないため、関連Entityの削除処理はDrupal Entity APIを用いて明示的に実装する方針です。
+
+詳細：[DB・ER設計](docs/design/database/er-diagram.md)
+
+## 8. セキュリティ・品質管理
+
+### セキュリティ設計
+
+家庭内の情報を扱うアプリケーションとして、以下を重視しています。
+
+- 家族アカウント単位のデータ分離
+- サーバー側での所有権・参照関係の検証
+- 匿名・別Userによる不正アクセスの拒否
+- 直接URL・フォーム・Ajax・参照候補からの情報漏えい防止
+- Drupal標準のCSRF保護とTwigエスケープの活用
+- 実在する子どもの情報を使用しない開発・テスト
+- 秘密情報・DBダンプ・端末固有設定のGit管理からの除外
+
+アプリケーション固有のアクセス制御は設計済みで、実装・機能テストは後続工程です。
+
+### CI・自動テスト
+
+GitHub Actionsを使用して、main向けのPull Requestやmainへのpush、手動実行時に品質検証を行います。
+
+```mermaid
+flowchart TD
+    A["Pull Request / Push / 手動実行"]
+    A --> B["Checkout / DDEV起動"]
+    B --> C["Composer install / validate / audit"]
+    C --> D["PHP Lint"]
+    D --> E["Drupal Coding Standards"]
+    E --> F["PostgreSQL準備"]
+    F --> G["PHPUnit Kernel Test"]
+    G --> H["quality-check"]
+```
+
+### 検証実績
+
+| 検証項目 | 結果 |
+| --- | --- |
+| DDEV・Drupal・PostgreSQLの起動 | 確認済み |
+| PostgreSQLスキーマ・Item保存基盤 | Kernelテスト済み |
+| モジュール新規導入・更新経路 | Kernelテスト済み |
+| PHPUnit Kernel Test | 3件・198アサーション成功 |
+| CIでのクリーン環境起動 | 成功 |
+| 意図的なPHP構文エラーの検出 | 確認済み |
+| 意図的なテスト失敗の検出 | 確認済み |
+| PUB-01のPRに対するCI | 成功 |
+| 最新のmainに対するCI | `7fe16ec` で `quality-check` と全ステップ成功 |
+
+意図的に失敗するコードを用いて、CIが正常系だけでなく異常系を検出できることも確認しています。検証用コードは削除済みです。
+
+- [CI運用ガイド・ローカル再現手順](docs/development/ci-guide.md)
+- [PUB-01のCI実行結果](https://github.com/shohei-kan/mochimono/actions/runs/46584882279)
+- [mainのCI実行結果（2026年12月1日）](https://github.com/shohei-kan/mochimono/actions/runs/46592811682)
+
+### 公開前セキュリティ監査
+
+2026年12月1日に、ソースコード公開に向けた初回監査を実施しました。
+
+| 監査項目 | 監査時点の結果 |
+| --- | --- |
+| Gitleaksによる秘密情報検査 | 検出0件 |
+| Composer audit | 既知の脆弱性報告0件 |
+| 個人情報・実データ | 確認範囲で混入なし |
+| ライセンス | 適用範囲を明文化済み |
+| GitHub Actions | 最小権限・外部ActionのSHA固定 |
+
+これらは監査時点の結果であり、将来の安全性を保証するものではありません。
+
+詳細：[公開前監査概要](docs/development/public-release-summary.md)
+
+## 9. 開発プロセスと生成AIの活用
+
+本プロジェクトでは、ChatGPTとCodexを活用しながら、開発者自身が要件・設計・実装方針の最終判断を行っています。
+
+個人開発でありながら、チーム開発を意識した開発フローを取り入れ、Issueによるタスク管理、ブランチ単位での実装、Pull Requestによる変更管理、CIによる品質検証を行っています。
+
+また、生成されたコードを読み解き、Drupalの標準処理と独自実装の責務、メソッドの実行順序、変数やデータの流れを理解することで、技術習得につなげています。
+
+### 役割分担
+
+| 担当 | 主な役割 |
+| --- | --- |
+| 開発者 | 要件定義・設計判断・コード理解・動作確認・最終承認 |
+| ChatGPT | 要件・設計の整理支援・技術調査・コードレビュー支援・GitHub管理 |
+| Codex | コーディング・テスト実装・ローカル環境での検証 |
+| GitHub Actions | 自動テスト・コード品質・依存関係の検証 |
+
+### 開発フロー
+
+```mermaid
+flowchart TD
+    A["要件定義・設計"]
+    A --> B["Issueによる作業管理"]
+    B --> C["Codexによる実装・テスト"]
+    C --> D["コード理解・差分レビュー"]
+    D --> E{"開発者の承認"}
+    E -->|修正| C
+    E -->|承認| F["Commit / Push / Pull Request"]
+    F --> G["CI・最終レビュー"]
+    G --> H{"開発者の最終承認"}
+    H -->|修正| C
+    H -->|承認| I["Merge"]
+```
+
+AIを単なるコード生成ツールとしてではなく、設計・実装・検証・学習を支援する開発パートナーとして活用しています。
+
+関連：[コードレビューガイド](docs/development/code-review.md) / [実装計画](docs/development/implementation-plan.md) / [AGENTS.md](AGENTS.md)
+
+## 10. ローカルセットアップ
+
+### 前提環境
+
+- Git
+- Docker Desktopなどの対応するDocker実行環境
+- DDEV
+
+Macでの開発環境では、DDEV v1.25.6、PHP 8.4、Drupal 11.4.14、PostgreSQL 16、Drush 13.8.1.0を確認しています。
+
+### 新規環境の構築
+
+以下は新規のローカル開発環境を対象とした手順です。リポジトリがPrivateの間は、Cloneにアクセス権とGitHub認証が必要です。同名のDDEVプロジェクトが既にある場合は、[別フォルダで再現する手順](docs/development/local-development.md#別フォルダでの再現手順)を参照してください。
+
+```bash
+git clone https://github.com/shohei-kan/mochimono.git
+cd mochimono
+
+ddev start
+ddev composer install
+
+ddev psql -d db -v ON_ERROR_STOP=1 \
+  -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
+```
+
+Drupalを初期化します。
+
+**注意：site:installは新規DB専用です。既存サイトで実行するとデータが削除される可能性があります。**
+
+```bash
+ddev drush site:install standard --site-name=Mochimono
+ddev drush en mochimono -y
+ddev drush status
+ddev launch
+```
+
+Drupalの初期化時に出力される管理者パスワードやログイン用リンクは公開しないでください。
+
+現在はDrupal標準画面と実装済みのデータ保存基盤を確認する段階です。設計資料に掲載している独自UIは未実装です。
+
+### 品質検証
+
+Composerの整合性と脆弱性を確認します。
+
+```bash
+ddev composer validate --no-check-publish
+ddev composer audit
+```
+
+PHPUnit Kernelテストを実行します。
+
+```bash
+ddev exec mkdir -p /tmp/mochimono-phpunit-output
+
+ddev exec env \
+  SIMPLETEST_DB=pgsql://db:db@db/db \
+  BROWSERTEST_OUTPUT_DIRECTORY=/tmp/mochimono-phpunit-output \
+  vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+  --display-all-issues --fail-on-all-issues --fail-on-empty-test-suite \
+  web/modules/custom/mochimono/tests/src/Kernel
+```
+
+接続情報はDDEVのローカルテスト用既定値です。
+
+既存サイトの更新手順、Xdebug、環境構築時の検証記録などは[ローカル開発ガイド](docs/development/local-development.md)を参照してください。
+
+CI全体の再現手順は[CI運用ガイド](docs/development/ci-guide.md)に記載しています。
+
+## 11. ディレクトリ構成
 
 ```text
 mochimono/
-├── README.md
-├── AGENTS.md
+├── .ddev/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   └── workflows/
 ├── assets/
 │   └── brand/
-│       ├── README.md
-│       ├── logo-main.png
-│       ├── logo-horizontal.png
-│       ├── icons/     # favicon.ico / PNG各サイズ
-│       └── avatars/   # shimaenaga-{ribbon,scarf,beret,flower}.png
-└── docs/
-    ├── requirements/
-    │   └── requirements.md
-    ├── design/
-    │   ├── architecture.md
-    │   ├── database/
-    │   │   └── er-diagram.md
-    │   └── screens/
-    │       └── screen-design.md
-    ├── decisions/
-    │   ├── 0001-drupal-data-model.md
-    │   ├── 0002-ddev-local-development.md
-    │   └── 0003-shimaenaga-avatar-brand-refresh.md
-    └── development/
-        ├── implementation-plan.md
-        └── code-review.md
+├── docs/
+│   ├── requirements/
+│   ├── design/
+│   ├── decisions/
+│   └── development/
+├── web/
+│   └── modules/
+│       └── custom/
+│           └── mochimono/
+│               ├── config/
+│               ├── src/
+│               └── tests/
+├── composer.json
+├── composer.lock
+├── AGENTS.md
+├── LICENSE
+└── README.md
 ```
 
-開発環境は `.ddev/config.yaml`、`composer.json`、`composer.lock` で管理し、Drupalのドキュメントルートは `web/` とする。アプリ実装では `web/modules/custom/mochimono/`、`web/themes/custom/`、Drupal設定エクスポート、テストを追加する。
+主要な管理対象のみを掲載しています。Drupal CoreやComposerによる生成ファイルなどは省略しています。
 
-## 6. ローカル起動
+## 12. 設計・開発ドキュメント
 
-### Macでの実測環境
-
-| 項目 | バージョン |
+| 分類 | ドキュメント |
 | --- | --- |
-| DDEV | v1.25.6 |
-| PHP | 8.4 |
-| PostgreSQL | 16 |
-| Drupal | 11.4.14 |
-| Drush | 13.8.1.0 |
+| 要件定義 | [requirements.md](docs/requirements/requirements.md) |
+| アーキテクチャ | [architecture.md](docs/design/architecture.md) |
+| DB・ER設計 | [er-diagram.md](docs/design/database/er-diagram.md) |
+| 画面設計 | [screen-design.md](docs/design/screens/screen-design.md) |
+| UIデザインシステム | [p0-ui-design-system.md](docs/design/screens/ui/p0-ui-design-system.md) |
+| 画面実装仕様 | [p0-screen-implementation-spec.md](docs/design/screens/ui/p0-screen-implementation-spec.md) |
+| カラートークン | [color-tokens.md](docs/design/screens/ui/color-tokens.md) |
+| ワイヤーフレーム | [wireframes](docs/design/screens/wireframes/README.md) |
+| 設計判断 | [ADR](docs/decisions/) |
+| 実装計画 | [implementation-plan.md](docs/development/implementation-plan.md) |
+| ローカル開発 | [local-development.md](docs/development/local-development.md) |
+| CI運用 | [ci-guide.md](docs/development/ci-guide.md) |
+| コードレビュー | [code-review.md](docs/development/code-review.md) |
+| 公開前監査 | [public-release-summary.md](docs/development/public-release-summary.md) |
+| AI開発ルール | [AGENTS.md](AGENTS.md) |
+| ブランド素材 | [assets/brand](assets/brand/README.md) |
 
-DDEVの共有設定は `drupal11`、docroot は `web`、Webサーバーは `nginx-fpm`、データベースは `postgres:16`。Composerは `composer.lock` の依存バージョンを使う。
-
-### 新規セットアップ
-
-Docker DesktopとDDEVをインストール済みのMacで、Mochimonoのチェックアウトを用意する。コマンドはリポジトリのルートで実行する。
-
-1. Docker Desktopを起動し、Docker Engineの起動を待つ。
-2. DDEVを起動する。
-
-   ```sh
-   ddev start
-   ```
-
-3. Composerの依存パッケージをインストールする。
-
-   ```sh
-   ddev composer install
-   ```
-
-4. Drupalが使用するPostgreSQLの `db` に `pg_trgm` を有効化し、結果に `pg_trgm` が1行表示されることを確認する。
-
-   ```sh
-   ddev psql -d db -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
-   ddev psql -d db -Atc "SELECT extname FROM pg_extension WHERE extname = 'pg_trgm';"
-   ```
-
-5. Drupalを初期化する。**`site:install` は新規DB専用。既存サイトのDBで実行すると既存テーブルとデータを削除し得る。** 初期化時の出力には管理者パスワードやログイン用リンクが含まれるため、共有ログや文書に貼り付けない。
-
-   ```sh
-   ddev drush site:install standard --site-name=Mochimono
-   ```
-
-6. DrupalのブートストラップとDB接続を確認する。
-
-   ```sh
-   ddev drush status
-   ```
-
-7. DDEVのローカルURLをブラウザで開き、Drupalのページが表示されることを確認する。
-
-   ```sh
-   ddev launch
-   ```
-
-### 検証結果と確認手順
-
-- **DBと再起動** — 稼働中の環境で `ddev drush status` によるDB接続とDrupalのブートストラップが成功し、`ddev psql` で PostgreSQL 16.11 と `pg_trgm` の有効化を確認した。永続化の確認は未実施。確認時は `ddev restart` の前後で `ddev drush status` と手順4の `SELECT` を実行する。
-- **Xdebug** — `ddev xdebug status` は `xdebug disabled`。ON/OFFの切り替え、VS Codeでのブレークポイント停止と変数表示は未確認。確認時は `ddev xdebug on` を実行し、VS Codeの PHP Debug で接続を待ち受けてブラウザからリクエストする。終了後は `ddev xdebug off` で戻す。
-- **別フォルダでの再現** — 停止中の再現用DDEVプロジェクトの登録、専用のPostgreSQLボリューム、Composerの依存パッケージとDrupalのローカル設定の生成を確認した。初期化・DB接続は確認済み、ブラウザ表示は実際に画面を見た場合のみ確認済み。
-- MochimonoのConfig Exportの復元、テスト用Userの発行、CRUD・認可の機能テストはアプリ実装段階で確認する。
-
-### M-05の開発用依存関係とKernelテスト
-
-リポジトリのルートで以下を実行する。`ddev composer install` は
-`composer.lock` の開発用依存関係も導入する。Drupal Coreと
-`drupal/core-dev` は11.4.14、PHPUnitは11.5.58に固定されている。
-
-```sh
-ddev start
-ddev composer install
-ddev composer validate --no-check-publish
-ddev composer audit
-ddev exec vendor/bin/phpunit --version
-ddev exec mkdir -p /tmp/mochimono-phpunit-output
-ddev exec env SIMPLETEST_DB=pgsql://db:db@db/db \
-  BROWSERTEST_OUTPUT_DIRECTORY=/tmp/mochimono-phpunit-output \
-  vendor/bin/phpunit -c web/core/phpunit.xml.dist \
-  web/modules/custom/mochimono/tests/src/Kernel/ItemStorageTest.php
-```
-
-- 新規サイトではDrupal初期化後に `ddev drush en mochimono -y` を実行する。Coreが `config/install/` のChild・Pattern設定と現在のItem定義からテーブルを作成する。ChildとPatternのフォーム設定に必要なCoreの `path` と、その依存先の `path_alias` はDrupalが自動導入する。
-- M-04のモジュール導入済みサイトでは、復元可能なバックアップを用意し、`ddev drush updatedb:status` で予定を確認してから `ddev drush updatedb` を実行する。未適用の11101はM-05時点の定義でItemテーブルを作成する。
-- モジュールが未導入でChild・Patternの同名設定がすでにActive Configurationにある場合は、導入前に設定内容と適用経路を確認する。`config/install/` の同名設定は初回導入時に衝突する。既存設定の変更はConfig ManagementやUpdate Hookで管理する。
-- 旧11101を適用済みの開発環境はキャッシュ再構築（`ddev drush cr`）で現行定義を反映する。`label` キーは既存の `name` を指すメタデータで、実行時の利用にDB移行は不要。旧11101の保存済み定義はキャッシュ再構築後も旧状態で、SQLストレージのActive Definitionもこれを使う。保存済み定義の `label` キーも揃えるには、後続の更新番号で保存済み定義のキーに `label => name` を追加し、`updateEntityType()` で記録する。
-
-### GitHub Actionsでの品質検証
-
-`CI` はmain向けPRの作成・更新・再オープン、mainへのpush、手動実行で動く。DDEVでロックから依存を導入し、Composer validate・audit、独自モジュールのPHP構文とDrupal Coding Standards・DrupalPractice、PostgreSQL上の全Kernelテストを実行する。
-
-ローカルではCIガイドのコマンドをリポジトリルートから実行する。GitHubではPRの **Checks** または **Actions → CI** を開き、`quality-check` のログを確認する。 [CIガイド](docs/development/ci-guide.md)
-
-CI-01のマージ前検証では、GitHub-hosted Runnerでのクリーン起動と追加コミットによる再実行を確認した。意図的なPHP構文エラーはLintで、アサーション不一致はPHPUnitで検出した。検証用コードの削除後は全Stepが成功した（Kernelテスト3件・198アサーション）。main反映後のCI、手動実行、ブランチ保護、ステータスバッジの確認は未実施。[全4回の検証結果](docs/development/ci-guide.md#5-pr-42のマージ前検証と失敗の調査) · [復旧後の実行](https://github.com/shohei-kan/mochimono/actions/runs/46539863240)
-
-## 7. Git管理・秘密情報
-
-- Gitにはアプリのソース、Composerの **composer.json / composer.lock**、Drupalの再現可能なConfig Export、設計資料、DDEVの共有設定だけを含める。DDEVの共有設定は **.ddev/config.yaml** で管理する。端末固有の **.ddev/config.local.yaml** や **.ddev/config.*.yaml** は含めない。
-- DDEVの初期構成では `.env` は不要。プロジェクト独自の環境変数が必要になった時点で、変数名と設定例だけを記載した `.env.example` を追加する。実際の秘密値はローカル環境変数またはGit管理外の設定から渡す。
-- .gitignore で秘密値、DDEVの個人設定、生成物、アップロード／実データ、DBダンプを除外する。Drupalのソースや依存関係の再現に必要な composer.lock とConfig Exportは追跡対象にする。
-- Git authorにはGitHubのnoreplyメールを設定し、個人メールアドレスの公開を避ける。例：git config --local user.email "<GitHubのID>+<ユーザー名>@users.noreply.github.com"。GitHubで表示されるnoreplyアドレスを確認してから設定する。
-- コミット前に、ステージした差分・除外状態・メール設定を確認する。
-
-```sh
-git config --local user.email
-git status --short
-git status --ignored --short
-git diff --cached --check
-git diff --cached --name-only
-git diff --cached
-```
-
-最後の差分を目視し、秘密値、実在する子どもの情報、個人メール、DBダンプ、ローカル設定が含まれていないことを確認する。git status --ignored --short では意図したローカルファイルが除外されていること、共有する .ddev/config.yaml が除外されていないことも確認する。除外済みファイルも過去にコミット済みならGit履歴に残るため、.gitignore追加だけで秘密情報の漏えい対応を完了としない。
-
-## 8. GitHub公開前のチェック
-
-- [x] 独自コード等のGPL-2.0-or-laterと画像素材の利用条件を明記した。
-- [x] 管理者の制作経緯の申告と公式規約を照合し、画像素材を含むライセンス監査を完了した。
-- [ ] README／セットアップ／動作画像（必要なら架空データ）を整える。
-- [ ] `.env`、秘密鍵、DBダンプ、ローカル設定、実名・個人情報がGit履歴にも含まれない。
-- [ ] Anonymous・他Userの直接URL／フォーム／Ajax／Entity Referenceからデータが漏れない。
-- [ ] 依存パッケージの既知の脆弱性を確認し、Drupalの必要な更新を適用する。
-- [ ] DDEV起動、Drupalインストール、設定反映、テストをREADMEどおりに再現できる。
-- [ ] 実装状況とテスト結果を正直に書く。**「設計済み」を「動作済み」と混同しない**。
+仕様の正本はdocs配下の設計文書とし、設計判断の理由はADR、変更内容と検証結果はIssue・Pull Requestに記録します。
 
 ## ライセンス
 
-Mochimono独自のソースコード、Drupal Config、テスト、CIワークフロー、開発設定、Markdownの設計・開発文書は、GNU General Public License version 2 またはそれ以降（`GPL-2.0-or-later`）で提供します。ルートにはGNU GPL version 2の正式な英文を収録しています。第三者の依存関係や素材には、それぞれのライセンスと著作権表示が適用されます。 [GPL version 2の全文](LICENSE)
+Mochimono独自のソースコード、Drupal Config、テスト、CIワークフロー、開発設定、Markdownの設計・開発文書は、GNU General Public License version 2 またはそれ以降（GPL-2.0-or-later）で提供します。ルートにはGNU GPL version 2の正式な英文を収録しています。第三者の依存関係や素材には、それぞれのライセンスと著作権表示が適用されます。
 
-ロゴ、ファビコン、アバターなどのブランド画像と、画面設計用のワイヤーフレームPNGは、ChatGPTで生成した画像またはその加工物です。これらの画像には、画像素材の利用条件が適用されます。 [画像素材の利用条件](assets/brand/LICENSE.md) · [ワイヤーフレームの適用範囲](docs/design/screens/wireframes/README.md#画像素材の利用条件)
+[GPL version 2の全文](LICENSE)
 
-## 9. 参考（公式）
+ロゴ、ファビコン、アバターなどのブランド画像と、画面設計用のワイヤーフレームPNGは、ChatGPTで生成した画像またはその加工物です。これらの画像には、画像素材の利用条件が適用されます。
 
-- [Drupal: System requirements](https://www.drupal.org/docs/getting-started/system-requirements)
-- [Drupal: Database server requirements](https://www.drupal.org/docs/getting-started/system-requirements/database-server-requirements)
-- [Drupal: Content Entity](https://www.drupal.org/docs/drupal-apis/entity-api/content-entity)
+[画像素材の利用条件](assets/brand/LICENSE.md) · [ワイヤーフレームの適用範囲](docs/design/screens/wireframes/README.md#画像素材の利用条件)
