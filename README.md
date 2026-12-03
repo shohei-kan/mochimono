@@ -8,9 +8,7 @@
 
 [CIの実行結果](https://github.com/shohei-kan/mochimono/actions/workflows/ci.yml)
 
-<!-- 公開後に表示を確認するCIバッジ
 [![CI](https://github.com/shohei-kan/mochimono/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shohei-kan/mochimono/actions/workflows/ci.yml)
--->
 
 `Drupal 11` `PHP 8.4` `PostgreSQL 16` `DDEV` `PHPUnit`
 
@@ -18,6 +16,10 @@
 >
 > 要件定義・画面設計を完了し、Drupal開発環境、Child・PatternのNode定義、Item Content Entity、自動テスト基盤を実装しています。
 > チェック画面や家族間のアクセス制御などは、今後の実装対象です。
+
+ソースコードはGitHubで公開しています。アプリケーション自体は外部公開していません。
+
+主要コードと開発資料：[Item Content Entity](web/modules/custom/mochimono/src/Entity/Item.php) · [Kernelテスト](web/modules/custom/mochimono/tests/src/Kernel/ItemStorageTest.php) · [Update Hook](web/modules/custom/mochimono/mochimono.install) · [CIワークフロー](.github/workflows/ci.yml) · [ADR](docs/decisions/) · [ローカルセットアップ](#10-ローカルセットアップ)
 
 ## 1. 開発背景
 
@@ -85,7 +87,7 @@ Drupalの標準機能と独自実装を適切に使い分けながら、特定�
 | Child・Pattern Node bundle | 実装済み |
 | Item Content Entity | 実装・Kernelテスト済み |
 | GitHub ActionsによるCI | 実装・検証済み |
-| 公開前セキュリティ監査 | 初回監査実施済み |
+| 公開前セキュリティ監査 | 最終監査・開発者承認済み。ソースコード公開済み |
 | 家族間のアクセス制御 | 実装予定 |
 | Child・Pattern・Itemの管理機能 | 実装予定 |
 | 子ども選択・Pattern切り替え | 実装予定 |
@@ -311,6 +313,8 @@ flowchart TD
 | 意図的なテスト失敗の検出 | 確認済み |
 | PUB-01のPRに対するCI | 成功 |
 | mainのCI（2026年12月3日確認、`5b7e3ab`、Run `46960169354`） | `quality-check` と全12ステップが成功。PHPUnit 3テスト・198アサーション、Composer auditの脆弱性報告0件 |
+| PR #49のCI（2026年12月3日、`9742e9c`、Run `46974680382`） | 全12ステップ成功。PHPUnit 3テスト・198アサーション、5.204秒。Composer auditの脆弱性報告0件 |
+| PR #49マージ後のmainのCI（2026年12月3日、`db2f916`、Run `46975310988`） | 全12ステップ成功。PHPUnit 3テスト・198アサーション、6.580秒。Composer auditの脆弱性報告0件 |
 
 意図的に失敗するコードを用いて、CIが正常系だけでなく異常系を検出できることも確認しています。検証用コードは削除済みです。
 
@@ -319,9 +323,12 @@ flowchart TD
 - [mainのCI実行結果（2026年12月1日、`7fe16ec`）](https://github.com/shohei-kan/mochimono/actions/runs/46592811682)
 - [mainのCI実行結果（2026年12月3日確認、`5b7e3ab`）](https://github.com/shohei-kan/mochimono/actions/runs/46960169354)
 
+- [PR #49のCI実行結果](https://github.com/shohei-kan/mochimono/actions/runs/46974680382)
+- [PR #49マージ後のmainのCI実行結果](https://github.com/shohei-kan/mochimono/actions/runs/46975310988)
+
 ### 公開前セキュリティ監査
 
-2026年12月1日に、ソースコード公開に向けた初回監査を実施しました。
+2026年12月1日に初回監査、12月3日に最終監査を実施し、開発者の承認後にソースコードを公開しました。公開後、mainへの変更はPR経由で、`quality-check` の成功とmainへの追従が必須であることを確認しました。
 
 | 監査項目 | 監査時点の結果 |
 | --- | --- |
@@ -385,7 +392,7 @@ Macでの開発環境では、DDEV v1.25.6、PHP 8.4、Drupal 11.4.14、PostgreS
 
 ### 新規環境の構築
 
-以下は新規のローカル開発環境を対象とした手順です。リポジトリがPrivateの間は、Cloneにアクセス権とGitHub認証が必要です。同名のDDEVプロジェクトが既にある場合は、[別フォルダで再現する手順](docs/development/local-development.md#別フォルダでの再現手順)を参照してください。
+以下は新規のローカル開発環境を対象とした手順です。公開リポジトリはGitHub認証なしでHTTPSからCloneできることを確認済みです。同名のDDEVプロジェクトが既にある場合は、[別フォルダで再現する手順](docs/development/local-development.md#別フォルダでの再現手順)を参照してください。
 
 ```bash
 git clone https://github.com/shohei-kan/mochimono.git
