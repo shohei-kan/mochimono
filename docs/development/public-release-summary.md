@@ -50,4 +50,23 @@ Actionsログの検査は限定的なパターン検索です。検査対象外�
 - 公開後にmainの保護と必須CIチェック、外部ForkのWorkflow承認、利用可能なセキュリティ機能を確認します。
 - 家族間のアクセス制御は未実装です。監査対象はソースコードの公開準備で、アプリケーション自体の外部公開は対象外です。
 
-リポジトリの公開可否は、開発者の最終承認待ちです。
+この監査時点では、リポジトリの公開可否は開発者の最終承認待ちでした。
+
+## 公開後の確認（2026年12月3日）
+
+PUB-01（#43）、PUB-02（#46）、PUB-03 Phase Aを完了しました。開発者が最終監査を承認し、ソースコードリポジトリを公開しました。公開対象HEADは `db2f916` です。アプリケーション自体の外部公開は対象外です。
+
+| 確認根拠 | 結果 |
+| --- | --- |
+| GitHub API | 公開状態、mainのHEAD、About・Topics、Wiki無効化、mainに適用されるRulesetと必須CIを確認しました。PR #49とマージ後mainのCIは全12ステップが成功しました。 [PRのCI](https://github.com/shohei-kan/mochimono/actions/runs/46974680382) · [mainのCI](https://github.com/shohei-kan/mochimono/actions/runs/46975310988) |
+| mainの保護 | `protect-main` はActiveで、既定ブランチが対象です。既存の設定確認記録ではBypassなし。PR経由、`quality-check` 成功、mainへの追従、レビューコメントの解決が必須です。Force pushと削除は禁止されています。リポジトリのマージ方式は既存の設定確認記録でSquash Mergeのみ有効です。 |
+| スクリーンショット | Dependency graph、Dependabot alerts、Malware alerts、Dependabot security updates、Secret Protection、Push protectionの有効化を確認した記録があります。 |
+| 開発者の完了報告 | 公開後のActions保護設定、外部ContributorのWorkflow承認、Private vulnerability reportingの有効化を確認したとの報告を受けています。 |
+| 未認証アクセス | 公開README、主要設計資料、LICENSE、ロゴとワイヤーフレームを取得し、公開HEADの内容と一致を確認しました。Actionsの実行結果と、`passing` を示すCIバッジのSVGを取得しました。 |
+| 未ログインのブラウザ | Chromeで公開README、ロゴとワイヤーフレーム3点、Mermaid 4図、ライセンスページを表示できました。 |
+| 未認証Clone | Gitの認証設定を隔離して公開HTTPSからCloneし、HEAD `db2f916`、追跡ファイル74件、クリーンな作業ツリーを確認しました。 |
+| 隔離DDEV | 未認証Cloneから通常起動、Composer導入、Drupal初期化、Mochimonoの有効化、HTTP 200を確認しました。再起動後も検証データと `pg_trgm` を保持し、CI相当の検査とKernelテスト3件・198アサーションに成功しました。 [ローカル開発ガイド](local-development.md#公開リポジトリからの再現検証2026年12月3日) |
+
+PHPはCodeQLの対応言語に含まれないため、CodeQLは未導入です。 [GitHub公式の対応言語](https://docs.github.com/en/enterprise-cloud@latest/get-started/learning-about-github/github-language-support)
+
+Actions管理設定の最新値をAPIで再取得すること、Dependabot auto-triageの有効ルールの内容、Social previewの実表示は未確認です。取得不能なGit履歴・外部コピー・一部画像のメタデータは引き続き監査範囲外です。
